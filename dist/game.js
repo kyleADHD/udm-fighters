@@ -16,13 +16,13 @@ const bindings = [
   { left: 'ArrowLeft', right: 'ArrowRight', jump: 'ArrowUp', guard: 'ArrowDown', jab: 'KeyJ', kick: 'KeyK', special: 'KeyL' },
 ];
 const roster = [
-  { name: 'Ember', color: '#ffc571', dark: '#9f412b', armor: '#492034', special: 'Cinder Shot', move: 'shot' },
-  { name: 'Volt', color: '#6deafb', dark: '#26769e', armor: '#142b51', special: 'Arc Rush', move: 'rush' },
+  { name: 'Brigette', color: '#b7b9ff', special: 'Laptop Toss', move: 'laptop' },
+  { name: 'Volt', color: '#6deafb', special: 'Arc Rush', move: 'rush' },
 ];
 const attacks = {
   jab: { end: .30, active: .09, range: 83, damage: 8, push: 125, stun: .20, gain: 10 },
   kick: { end: .49, active: .19, range: 110, damage: 14, push: 195, stun: .29, gain: 15 },
-  shot: { end: .51, active: .19, cost: 40, damage: 20, push: 220, stun: .31, gain: 0 },
+  laptop: { end: .60, active: .24, cost: 40, damage: 20, push: 220, stun: .31, gain: 0 },
   rush: { end: .52, active: .13, window: .18, range: 92, cost: 40, damage: 23, push: 270, stun: .35, gain: 0 },
 };
 const backgrounds = ['bg', 'far-buildings', 'buildings', 'foreground'].map(name => sprite(name + '.png'));
@@ -32,6 +32,9 @@ const slashes = [];
 const stageArt = sprite('skyline-foundry.png');
 const fighterArt = sprite('fighter-poses.png');
 const motionArt = sprite('fighter-motion.png');
+const brigetteArt = Object.fromEntries(
+  ['movement', 'combat', 'reactions', 'laptop'].map(name => [name, sprite('brigette-' + name + '.png')])
+);
 
 function sprite(filename) {
   const asset = new Image();
@@ -51,7 +54,7 @@ const hud = roster.map((_, i) => ({
 
 const clips = {
   ui: 'ui.ogg', jab: 'jab.ogg', kick: 'kick.ogg', guard: 'guard.ogg',
-  shot: 'cinder.ogg', rush: 'arc.ogg', fight: 'fight.ogg', ko: 'ko.ogg', round1: 'round1.ogg', round2: 'round2.ogg', round3: 'round3.ogg',
+  laptop: 'laptop.ogg', rush: 'arc.ogg', fight: 'fight.ogg', ko: 'ko.ogg', round1: 'round1.ogg', round2: 'round2.ogg', round3: 'round3.ogg',
 };
 let sound = true;
 const audio = Object.fromEntries(Object.entries(clips).map(([name, file]) => {
@@ -74,7 +77,9 @@ let paused = false;
 let wins = [0, 0];
 let round = 1;
 let time = 60;
+const roundEndDuration = 1.9;
 let countdown = 0;
+let roundWinner = null;
 let bannerTime = 0;
 let hitStop = 0;
 let shake = 0;
@@ -87,7 +92,7 @@ function newFighters() {
   return roster.map((character, i) => ({
     ...character, i, x: i ? 689 : 271, y: 0, vx: 0, vy: 0,
     face: i ? -1 : 1, hp: 100, charge: 50, stun: 0, guard: false,
-    attack: null, queued: null, flash: 0, aiWait: 0, aiGuard: 0, walk: 0,
+    attack: null, queued: null, reaction: null, flash: 0, aiWait: 0, aiGuard: 0, walk: 0,
   }));
 }
 
@@ -135,6 +140,7 @@ function beginRound() {
   paused = false;
   time = 60;
   state = 'intro';
+  roundWinner = null;
   countdown = 1.2;
   elements.overlay.hidden = true;
   elements.pause.disabled = false;
@@ -161,11 +167,18 @@ function togglePause() {
 
 function endRound() {
   state = 'roundEnd';
-  countdown = 1.9;
+  countdown = roundEndDuration;
   projectiles = [];
   const [a, b] = fighters;
   const winner = a.hp === b.hp ? null : a.hp > b.hp ? a : b;
+  roundWinner = winner;
   if (winner) wins[winner.i]++;
+  for (const fighter of fighters) {
+    fighter.attack = null;
+    fighter.guard = false;
+    fighter.queued = null;
+    fighter.vx = 0;
+  }
   if (!a.hp || !b.hp) play('ko');
   setBanner(winner === null ? 'DRAW' : time === 0 ? 'TIME UP' : 'K.O.');
 }
@@ -223,7 +236,7 @@ function beginAttack(fighter, action) {
   if (move.cost && (fighter.charge < move.cost || fighter.y < -3)) return;
   fighter.charge -= move.cost || 0;
   fighter.attack = { name, move, age: 0, hit: false, connected: false };
-  if (move.cost) play(name);
+  if (name === 'rush') play(name);
 }
 
 function impact(source, target, move, direction) {
@@ -233,6 +246,7 @@ function impact(source, target, move, direction) {
   target.hp = Math.max(0, target.hp - damage);
   target.stun = blocked ? .13 : move.stun;
   target.flash = blocked ? .08 : .16;
+  target.reaction = blocked ? 'block' : 'stagger';
   if (!blocked) {
     target.attack = null;
     target.queued = null;
@@ -247,7 +261,7 @@ function impact(source, target, move, direction) {
   const y = floor + target.y - 77;
   slashes.push({ x, y, direction, blocked, life: .22, heavy: move.damage >= 14 });
   burst(x, y, blocked ? '#8ffaff' : '#ffe0a6', blocked ? 8 : 17, 'spark');
-  play(blocked ? 'guard' : move.damage <= 8 ? 'jab' : 'kick');
+  play(blocked || move === attacks.laptop ? 'guard' : move.damage <= 8 ? 'jab' : 'kick');
 }
 
 function updateFighter(fighter, input, dt) {
@@ -278,6 +292,12 @@ function updateFighter(fighter, input, dt) {
   else if (free && !fighter.attack && !fighter.guard) fighter.vx = input.move * (fighter.y ? 180 : 225);
   else fighter.vx *= Math.pow(.001, dt);
   fighter.x = clamp(fighter.x + fighter.vx * dt, 45, width - 45);
+  advanceVertical(fighter, dt);
+  fighter.walk += Math.abs(fighter.vx) * dt / 25;
+  if (fighter.attack) fighter.attack.age += dt;
+}
+
+function advanceVertical(fighter, dt) {
   fighter.y += fighter.vy * dt;
   if (fighter.y < 0) fighter.vy += 1320 * dt;
   else {
@@ -285,8 +305,6 @@ function updateFighter(fighter, input, dt) {
     fighter.y = 0;
     fighter.vy = 0;
   }
-  fighter.walk += Math.abs(fighter.vx) * dt / 25;
-  if (fighter.attack) fighter.attack.age += dt;
 }
 
 function resolveAttack(fighter, other) {
@@ -298,10 +316,13 @@ function resolveAttack(fighter, other) {
     return null;
   }
   if (action.hit || age < move.active) return null;
-  if (name === 'shot') {
+  if (name === 'laptop') {
     action.hit = true;
-    projectiles.push({ owner: fighter, x: fighter.x + fighter.face * 58, y: floor + fighter.y - 79, vx: fighter.face * 540 });
-    burst(fighter.x + fighter.face * 58, floor + fighter.y - 79, fighter.color, 8, 'spark');
+    play('laptop');
+    projectiles.push({
+      owner: fighter, x: fighter.x + fighter.face * 64, y: floor + fighter.y - 109,
+      vx: fighter.face * 540, vy: -64, age: 0,
+    });
     return null;
   }
   const distance = (other.x - fighter.x) * fighter.face;
@@ -335,11 +356,18 @@ function advanceCombat(dt) {
   }
   const hits = [resolveAttack(a, b), resolveAttack(b, a)].filter(Boolean);
   projectiles = projectiles.filter(p => {
+    p.age += dt;
     p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vy += 320 * dt;
+    if (p.y >= floor - 10) {
+      burst(p.x, floor - 5, '#a4a7bd', 6, 'dust');
+      return false;
+    }
     const target = p.owner === a ? b : a;
-    const torso = floor + target.y - 66;
-    if (Math.abs(target.x - p.x) < 34 && Math.abs(torso - p.y) < 42) {
-      hits.push([p.owner, target, attacks.shot, Math.sign(p.vx)]);
+    const feet = floor + target.y;
+    if (Math.abs(target.x - p.x) < 34 && p.y >= feet - 136 && p.y <= feet - 24) {
+      hits.push([p.owner, target, attacks.laptop, Math.sign(p.vx)]);
       return false;
     }
     return p.x > -60 && p.x < width + 60;
@@ -368,8 +396,9 @@ function update(dt) {
     play('fight');
   } else if (state === 'live') {
     advanceCombat(dt);
-  } else if (state === 'roundEnd' && (countdown -= dt) <= 0) {
-    finishRound();
+  } else if (state === 'roundEnd') {
+    for (const fighter of fighters) advanceVertical(fighter, dt);
+    if ((countdown -= dt) <= 0) finishRound();
   }
 }
 
@@ -462,6 +491,60 @@ function scenery() {
   }
 }
 
+// Ground and hip anchors for each frame, expressed in source-cell pixels.
+const brigetteAnchors = {
+  movement: [[262, 493], [262, 493], [256, 488], [266, 495], [266, 465], [257, 484]],
+  combat: [[263, 488], [241, 488], [216, 485], [187, 490]],
+  reactions: [[281, 496], [264, 496], [233, 495], [266, 494], [252, 493], [229, 494]],
+  laptop: [[257, 492], [235, 492], [224, 492], [220, 499], [233, 495], [233, 498]],
+};
+
+function brigettePose(fighter) {
+  if (!fighter.hp) {
+    return ['reactions', fighter.y < 0 || countdown > roundEndDuration - .18 ? 2 : 3];
+  }
+  if (roundWinner === fighter && fighter.y === 0 && countdown < roundEndDuration - .38) {
+    return ['reactions', countdown < roundEndDuration - .85 ? 5 : 4];
+  }
+  if (fighter.stun && fighter.reaction) return ['reactions', fighter.reaction === 'block' ? 1 : 2];
+  if (fighter.guard) return ['reactions', 0];
+  if (fighter.attack) {
+    const { name, age, move } = fighter.attack;
+    if (name === 'laptop') {
+      const frame = [.052, .15, move.active, .34, .46].findIndex(end => age < end);
+      return ['laptop', frame === -1 ? 5 : frame];
+    }
+    const start = name === 'kick' ? 2 : 0;
+    if (age < move.active - .015) return ['combat', start];
+    if (age < move.active + .10) return ['combat', start + 1];
+    if (age < move.end - .06) return ['combat', start];
+  }
+  if (fighter.y < 0) return ['movement', fighter.vy < 20 ? 4 : 5];
+  if (Math.abs(fighter.vx) > 20) {
+    const step = Math.floor(fighter.walk * 1.5 + (fighter.vx * fighter.face < 0 ? 1 : 0)) % 2;
+    return ['movement', 2 + step];
+  }
+  return ['movement', Math.floor(effectTime * 3) % 2];
+}
+
+function drawBrigette(fighter, bob) {
+  const [name, index] = brigettePose(fighter);
+  const atlas = brigetteArt[name];
+  if (!available(atlas)) return;
+  const cellWidth = Math.floor(atlas.naturalWidth / 3);
+  const cellHeight = Math.floor(atlas.naturalHeight / 2);
+  const [ax, ay] = brigetteAnchors[name][index];
+  const scale = 156 / cellHeight;
+  const breathing = name === 'movement' && index <= 1 ? Math.sin(effectTime * 7) * 1.25 : 0;
+  ctx.translate(Math.round(fighter.x), Math.round(floor + fighter.y + bob + breathing));
+  ctx.scale(fighter.face, 1);
+  ctx.imageSmoothingEnabled = true;
+  if (fighter.flash > .08 && fighter.hp) ctx.filter = 'brightness(1.25)';
+  ctx.drawImage(atlas, index % 3 * cellWidth, Math.floor(index / 3) * cellHeight,
+    cellWidth, cellHeight, -ax / 512 * cellWidth * scale, -ay / 512 * cellHeight * scale,
+    cellWidth * scale, cellHeight * scale);
+}
+
 function drawFighter(fighter) {
   const { x, y, face, attack, guard, hp, flash, walk, vx } = fighter;
   const movement = !attack && !guard && Math.abs(vx) > 25;
@@ -473,6 +556,11 @@ function drawFighter(fighter) {
   ctx.beginPath();
   ctx.ellipse(x, floor + 5, 38 + y / 10, 8, 0, 0, Math.PI * 2);
   ctx.fill();
+  if (fighter.i === 0) {
+    drawBrigette(fighter, bob);
+    ctx.restore();
+    return;
+  }
   if (!available(fighterArt)) {
     ctx.restore();
     return;
@@ -525,24 +613,34 @@ function burst(x, y, color, count, type) {
   }
 }
 
+function drawLaptop(p) {
+  const direction = Math.sign(p.vx);
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.rotate(p.age * 8.5 * direction - .38 * direction);
+  ctx.scale(direction, 1);
+  ctx.shadowColor = '#0009';
+  ctx.shadowBlur = 5;
+  ctx.save();
+  ctx.scale(1, clamp(p.age * 16, .12, 1));
+  polygon('#aab4c7', [[-22, -20], [12, -20], [18, 2], [-17, 2]]);
+  polygon('#182435', [[-19, -17], [10, -17], [14, -1], [-15, -1]]);
+  rect('#5881a0', -15, -14, 23, 1);
+  rect('#6f8aa3', -14, -10, 15, 1);
+  rect('#385978', -14, -6, 21, 1);
+  ctx.restore();
+  polygon('#c0c7d4', [[-17, 2], [18, 2], [25, 12], [-23, 12]]);
+  polygon('#414a58', [[-15, 4], [15, 4], [19, 8], [-18, 8]]);
+  line('#58616f', 2, [[-23, 12], [25, 12]]);
+  ctx.restore();
+}
+
 function render() {
   ctx.save();
   if (shake > 0) ctx.translate(Math.sin(effectTime * 180) * shake, Math.cos(effectTime * 153) * shake * .3);
   scenery();
   for (const fighter of fighters) drawFighter(fighter);
-  for (const p of projectiles) {
-    const d = Math.sign(p.vx);
-    const glow = ctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, 45);
-    glow.addColorStop(0, '#ffe28abf');
-    glow.addColorStop(.35, '#ff872f86');
-    glow.addColorStop(1, '#ee542800');
-    ctx.globalCompositeOperation = 'screen';
-    rect(glow, p.x - 45, p.y - 45, 90, 90);
-    ctx.globalCompositeOperation = 'source-over';
-    polygon('#ef6935', [[p.x - d * 62, p.y + 7], [p.x - d * 29, p.y - 12], [p.x + d * 9, p.y - 13], [p.x + d * 19, p.y], [p.x + d * 7, p.y + 12], [p.x - d * 28, p.y + 10]]);
-    polygon('#ffd584', [[p.x - d * 38, p.y + 4], [p.x - d * 8, p.y - 7], [p.x + d * 12, p.y - 3], [p.x + d * 14, p.y + 4], [p.x - d * 5, p.y + 7]]);
-    rect('#fff5d6', p.x - 4, p.y - 2, 11, 4);
-  }
+  projectiles.forEach(drawLaptop);
   for (const hit of slashes) {
     const progress = hit.life / .22;
     ctx.save();
@@ -581,8 +679,8 @@ function render() {
 }
 
 const controlLabels = [
-  [['A', 'D', 'Move'], ['W', 'Jump'], ['S', 'Block'], ['F', 'Jab'], ['G', 'Kick'], ['H', 'Cinder Shot']],
-  [['←', '→', 'Move'], ['↑', 'Jump'], ['↓', 'Block'], ['J', 'Jab'], ['K', 'Kick'], ['L', 'Arc Rush']],
+  [['A', 'D', 'Move'], ['W', 'Jump'], ['S', 'Block'], ['F', 'Jab'], ['G', 'Kick'], ['H', roster[0].special]],
+  [['←', '→', 'Move'], ['↑', 'Jump'], ['↓', 'Block'], ['J', 'Jab'], ['K', 'Kick'], ['L', roster[1].special]],
 ];
 const keyIcons = { '←': 'arrow_left', '→': 'arrow_right', '↑': 'arrow_up', '↓': 'arrow_down' };
 elements.controls.innerHTML = controlLabels.map((groups, i) => {
@@ -594,7 +692,7 @@ elements.controls.innerHTML = controlLabels.map((groups, i) => {
     }).join('');
     return '<span>' + icons + ' ' + name + '</span>';
   }).join('');
-  return '<div class="control-row ' + (i ? 'volt' : 'ember') + '"><strong>P' + (i + 1) + '</strong>' + labels + '</div>';
+  return '<div class="control-row ' + (i ? 'volt' : 'brigette') + '"><strong>P' + (i + 1) + '</strong>' + labels + '</div>';
 }).join('');
 for (const icon of elements.controls.querySelectorAll('img')) {
   function fallback() { icon.replaceWith(icon.dataset.key); }
