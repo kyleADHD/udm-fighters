@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Fight as Brigette or Tyron in UDM Fighters, a two-player browser arcade game.">
+  <meta name="description" content="Fight as Brigette, Tyron or Samantha in UDM Fighters, a two-player browser arcade game.">
   <title>UDM Fighters</title>
   <link rel="stylesheet" href="style.css">
   <script src="game.js" defer></script>
@@ -33,7 +33,7 @@
           </div>
         </div>
         <div class="clock"><b id="timer">60</b><span id="round">Round 1</span></div>
-        <div class="combatant tyron">
+        <div class="combatant combatant-right tyron">
           <span class="hud-portrait"><img src="assets/tyron-portrait.png" alt=""></span>
           <div class="gauges">
             <div class="identity"><strong>Tyron</strong><span id="opponent">CPU</span></div>
@@ -52,6 +52,7 @@
           <div class="title-portraits" aria-hidden="true">
             <img class="brigette-art" src="assets/brigette-portrait.png" alt="">
             <img class="tyron-art" src="assets/tyron-portrait.png" alt="">
+            <img class="samantha-art" src="assets/samantha-portrait.png" alt="">
           </div>
           <div class="title-copy">
             <span class="eyebrow">UDM Reception</span>
@@ -69,6 +70,10 @@
               <button data-mode="local" aria-pressed="false">Local 2P</button>
             </div>
           </header>
+          <div class="matchup-picks" id="matchup-picks" role="group" aria-label="Choose a side to edit">
+            <button aria-pressed="true"><span>P1</span><strong>Brigette</strong></button>
+            <button aria-pressed="false"><span>CPU</span><strong>Tyron</strong></button>
+          </div>
           <div class="roster" id="character-select" role="group" aria-label="Player 1 fighter">
             <button class="fighter-card brigette" data-fighter="0" aria-pressed="true" aria-label="Brigette, Head of IT">
               <span class="assignment">P1</span>
@@ -79,6 +84,11 @@
               <span class="assignment">CPU</span>
               <img src="assets/tyron-portrait.png" alt="">
               <span class="fighter-details"><strong>Tyron</strong><span>IT Developer Manager</span><span class="move-name">Hotfix Dash</span></span>
+            </button>
+            <button class="fighter-card samantha" data-fighter="2" aria-pressed="false" aria-label="Samantha, IT Tester">
+              <span class="assignment" hidden></span>
+              <img src="assets/samantha-portrait.png" alt="">
+              <span class="fighter-details"><strong>Samantha</strong><span>IT Tester</span><span class="move-name">Donut Volley</span></span>
             </button>
           </div>
           <div class="select-actions"><button class="primary" id="start">Start match</button></div>

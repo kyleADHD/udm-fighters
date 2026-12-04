@@ -60,30 +60,31 @@ canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%
 }
 .brigette { --shade: #b8baff; --tint: #282c5a; }
 .tyron { --shade: #ff9785; --tint: #5a2b26; }
+.samantha { --shade: #f3a9d5; --tint: #562640; }
 .combatant { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
-.combatant.tyron { flex-direction: row-reverse; }
+.combatant-right { flex-direction: row-reverse; }
 .gauges { flex: 1; min-width: 0; }
 .hud-portrait {
   position: relative; display: block; overflow: hidden; width: 60px; height: 70px; flex: 0 0 auto;
   border: 1px solid var(--shade); background: radial-gradient(var(--tint), #121418);
   clip-path: polygon(0 0, 100% 0, 100% 83%, 80% 100%, 0 100%);
 }
-.tyron .hud-portrait { clip-path: polygon(0 0, 100% 0, 100% 100%, 20% 100%, 0 83%); }
+.combatant-right .hud-portrait { clip-path: polygon(0 0, 100% 0, 100% 100%, 20% 100%, 0 83%); }
 .hud-portrait img { position: absolute; top: -1px; left: 50%; width: 197px; max-width: none; transform: translateX(-50%); }
 .identity { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; margin-bottom: 5px; text-shadow: 0 2px 5px #000; }
 .identity strong { font: clamp(.95rem,2.3vw,1.55rem)/1.15 var(--display); letter-spacing: .12em; color: var(--shade); text-transform: uppercase; }
 .identity span, .clock span { font-size: .73rem; font-weight: 850; letter-spacing: .12em; text-transform: uppercase; }
-.tyron .identity { flex-direction: row-reverse; }
+.combatant-right .identity { flex-direction: row-reverse; }
 .health, .meter { overflow: hidden; display: flex; background: #141519; }
 .health {
   height: 20px; border: 1px solid #ece1cc96; transform: skewX(-12deg); box-shadow: 0 3px 7px #000b;
 }
-.tyron .health, .tyron .meter { justify-content: flex-end; }
-.tyron .health { transform: skewX(12deg); }
+.combatant-right .health, .combatant-right .meter { justify-content: flex-end; }
+.combatant-right .health { transform: skewX(12deg); }
 .health i, .meter i { display: block; width: calc(var(--value,100) * 1%); background: var(--shade); transition: width .1s linear; }
 .health i { background: linear-gradient(#fff8,transparent 47%,#0004), var(--shade); }
 .gauge-row { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
-.tyron .gauge-row { flex-direction: row-reverse; }
+.combatant-right .gauge-row { flex-direction: row-reverse; }
 .meter { width: 59%; height: 5px; box-shadow: 0 1px 4px #0009; }
 .meter i { width: calc(var(--value,50) * 1%); opacity: .62; }
 .meter.ready i { opacity: 1; box-shadow: 0 0 8px var(--shade); }
@@ -116,11 +117,12 @@ canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%
 }
 .title-portraits { position: absolute; z-index: -1; inset: 0 0 0 38%; overflow: hidden; }
 .title-portraits img {
-  position: absolute; bottom: -34%; height: 132%; width: auto;
+  position: absolute; bottom: -23%; height: 117%; width: auto; transform: translateX(-50%);
   filter: drop-shadow(0 1rem 1.3rem #050609b9);
 }
-.title-portraits .brigette-art { left: -6%; }
-.title-portraits .tyron-art { right: -7%; }
+.title-portraits .brigette-art { left: 22%; }
+.title-portraits .tyron-art { left: 82%; }
+.title-portraits .samantha-art { left: 53%; bottom: -19%; }
 .title-copy { margin-left: 7.3%; padding: 24px 0; }
 .eyebrow {
   display: inline-flex; gap: 10px; align-items: center; color: var(--accent-light);
@@ -142,7 +144,7 @@ canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%
 .primary:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -5px; }
 
 .select-screen {
-  display: grid; grid-template-rows: auto minmax(0,1fr) auto; gap: 14px;
+  display: grid; grid-template-rows: auto auto minmax(0,1fr) auto; gap: 14px;
   padding: 3% 8% 2.8%;
   background: radial-gradient(ellipse at center, #262734d9, #0b0e14f6), linear-gradient(90deg,#181a26,#352226);
 }
@@ -155,7 +157,12 @@ canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%
 .modes { display: flex; justify-self: end; gap: 5px; }
 .modes button { min-height: 35px; padding: .4rem .65rem; font-size: .88rem; white-space: nowrap; }
 .modes button[aria-pressed="true"] { background: #173934; }
-.roster { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; min-height: 0; }
+.matchup-picks { display: flex; justify-content: center; gap: 8px; }
+.matchup-picks button { display: inline-flex; align-items: center; gap: 9px; min-height: 35px; padding: .35rem .7rem; }
+.matchup-picks span { color: var(--accent-light); font-size: .70rem; letter-spacing: .08em; }
+.matchup-picks strong { font-size: .85rem; }
+.matchup-picks button[aria-pressed='true'] { background: #173934; }
+.roster { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; min-height: 0; }
 .fighter-card {
   position: relative; isolation: isolate; overflow: hidden; padding: 0; text-align: left;
   background: radial-gradient(ellipse at 68% 46%,var(--tint),#151821 73%);
@@ -224,13 +231,15 @@ footer { justify-content: flex-end; padding-top: 12px; }
   .header-logo { width: 72px; }
   .hero-logo { width: 38vw; max-width: 224px; margin-bottom: 7px; }
   nav button { min-height: 35px; padding: .35rem .5rem; font-size: .78rem; }
-  .arena:has(.overlay:is([data-screen="title"],[data-screen="select"]):not([hidden])) { min-height: 360px; }
+  .arena:has(.overlay[data-screen="title"]:not([hidden])) { min-height: 360px; }
+  .arena:has(.overlay[data-screen="select"]:not([hidden])) { min-height: 406px; }
   .title-copy { align-self: flex-end; margin-left: 5.5%; padding-bottom: 6%; }
   .title-copy h2 { font-size: clamp(3rem, 13vw, 5.4rem); margin: 11px 0 18px; }
   .title-portraits { inset: 0 0 0 10%; }
   .title-portraits img { height: 112%; bottom: -15%; }
-  .title-portraits .brigette-art { left: -15%; }
-  .title-portraits .tyron-art { right: -21%; }
+  .title-portraits .brigette-art { left: 15%; }
+  .title-portraits .tyron-art { left: 86%; }
+  .title-portraits .samantha-art { left: 50%; bottom: -14%; }
   .title-screen { background: linear-gradient(15deg,#0d1018ef 8%,#0b0e14b3 29%,#11162233 88%); }
   .title-screen::after { z-index: 0; pointer-events: none; background: linear-gradient(25deg,#0b0d16e5,transparent 68%); }
   .title-copy { position: relative; z-index: 1; }
@@ -240,10 +249,11 @@ footer { justify-content: flex-end; padding-top: 12px; }
   .modes { grid-column: 1 / -1; justify-self: center; }
   .roster { gap: 8px; }
   .assignment { top: 8px; left: 8px; }
-  .fighter-card img { height: 125%; right: -16%; }
+  .fighter-card img { height: 111%; right: 50%; transform: translateX(50%); }
   .fighter-details { left: 8px; right: 5px; }
-  .fighter-details strong { font-size: 1.65rem; }
-  .fighter-details > span, .fighter-details .move-name { font-size: .72rem; }
+  .fighter-details strong { font-size: clamp(.88rem, 4.3vw, 1.65rem); }
+  .fighter-details > span, .fighter-details .move-name { font-size: .66rem; line-height: 1.1; }
+  .fighter-details .move-name { letter-spacing: .02em; }
   .identity strong { font-size: .9rem; }
   .hud-portrait { width: 28px; height: 39px; }
   .hud-portrait img { width: 101px; }

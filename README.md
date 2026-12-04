@@ -2,7 +2,7 @@
 
 Open dist/index.html in Chrome or Edge. Choose a fighter, pick Vs CPU or Local 2P, then start the match. Each player has a dedicated set of keyboard controls shown below the arena. A special costs 40 charge. Charge recovers slowly over time and builds faster through combat. Win two rounds to take the match. Escape pauses play.
 
-The prototype uses plain JavaScript, CSS and Canvas. The roster and move timings live near the top of dist/game.js. Choose Brigette or Tyron to fight the CPU. In Local 2P, pick Player 1 on the fighter select screen. Player 2 controls the other fighter. Brigette stands on the left and Tyron stands on the right. Specials cost 40 charge and require you to be on the ground. Brigette throws a spinning laptop that can be blocked or jumped. Tyron closes the gap with Hotfix Dash, a rushing palm strike. In CPU mode the special key is H for either fighter. In Local 2P it is H for Player 1 and L for Player 2. Pose timing and ground anchors are in fighterPose and fighterAnchors in dist/game.js. On touchscreens, play the CPU with the on-screen controls. After landing a jab you can cancel into a kick or special, and after landing a kick you can cancel into a special. The browser version loads all art and sound from dist/assets.
+The prototype uses plain JavaScript, CSS and Canvas. The roster and move timings live near the top of dist/game.js. Choose Brigette, Tyron, or Samantha and set both roster slots on the fighter select screen. Player 1 starts on the left. The right side is either the CPU or Player 2. Specials cost 40 charge and require you to be on the ground. Brigette throws a spinning laptop that can be blocked or jumped. Tyron closes the gap with Hotfix Dash, a rushing palm strike. Samantha launches five spinning donuts at once with Donut Volley. In CPU mode the special key is H for any fighter. In Local 2P it is H for Player 1 and L for Player 2. Pose timing and ground anchors are in fighterPose and fighterAnchors in dist/game.js. On touchscreens, play the CPU with the on-screen controls. After landing a jab you can cancel into a kick or special, and after landing a kick you can cancel into a special. The browser version loads all art and sound from dist/assets.
 
 ## Asset shortlist
 
@@ -11,7 +11,7 @@ The prototype uses plain JavaScript, CSS and Canvas. The roster and move timings
 | Fallback stage | [Industrial Parallax Background by Ansimuz](https://opengameart.org/content/industrial-parallax-background). Four seamless skyline layers leave a clear strip for the fight. The platform is drawn in Canvas to align with the collision floor. | CC0 |
 | Alternate arenas | [YPalmer's Dojo Stage](https://ypalmer.itch.io/dojo-stage-game-asset) is hand-drawn for a fighting game and comes as three layers or one flattened image. [Warped Sci-Fi Lab by Ansimuz](https://opengameart.org/content/warped-sci-fi-lab) offers a seamless indoor alternative. | CC0 |
 | Stage building blocks | [Background Elements](https://kenney.nl/assets/background-elements) supplies modular silhouettes. [Pixel Platformer](https://kenney.nl/assets/pixel-platformer) gives a pixel-scale tile base, and [Platformer Pack Medieval](https://kenney.nl/assets/platformer-pack-medieval) supplies castle shapes for a different stage direction. | CC0 |
-| Effects used in this build | [Particle Pack](https://kenney.nl/assets/particle-pack) for hit flashes and [Smoke Particles](https://kenney.nl/assets/smoke-particles) for landing dust. Laptop Toss and Hotfix Dash are rendered in Canvas. | CC0 |
+| Effects used in this build | [Particle Pack](https://kenney.nl/assets/particle-pack) for hit flashes and [Smoke Particles](https://kenney.nl/assets/smoke-particles) for landing dust. Laptop Toss, Hotfix Dash, and Donut Volley are rendered in Canvas. | CC0 |
 | Animated effects alternative | [Pimen's Battle VFX Hit Spark](https://pimen.itch.io/battle-vfx-hit-spark) offers one sample animation and a larger paid set. Its spritesheets and editable Aseprite sources fit a sprite-based art pipeline. | Custom terms permit commercial use and modification and prohibit standalone redistribution |
 | Interface and controls used in this build | [UI Pack – Sci-Fi](https://kenney.nl/assets/ui-pack-sci-fi) supplies the timer frame. [Input Prompts](https://kenney.nl/assets/input-prompts) supplies keyboard icons. [Input Prompts Pixel](https://kenney.nl/assets/input-prompts-pixel) is a pixel-art alternative. | CC0 |
 | Audio used in this build | [Impact Sounds](https://kenney.nl/assets/impact-sounds) provides separate punch, kick, block and K.O. bell clips. [UI Audio](https://kenney.nl/assets/ui-audio) handles menu feedback. [Voiceover Pack (Fighter)](https://kenney.nl/assets/voiceover-pack-fighter) supplies round calls and Fight. [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) provides the Hotfix Dash cue. Laptop Toss uses UI Audio and Impact Sounds. | CC0 |
@@ -130,5 +130,56 @@ Produce one usable 2D sprite sheet for a stylized 3D arcade fighting game. Use t
 <summary>Reception stage prompt</summary>
 
 Create one polished 2D backdrop for Neon Clash with the visual quality of a cinematic AAA fighting game stage, panoramic 2.13:1 composition from a fixed side-view arena camera. The real UDM reception is the main reference in photo 1. Make the office genuinely recognizable: the broad full-height living green wall at center, the exact bold uppercase letters “UDM” glowing softly white with a subtle cool edge, the distinctive reception desk with vertical wood slats cut by a diagonal light stone panel, the honey-toned plank floor, left black-framed windows, white ceiling and track spotlights, and the hallway on the right. Photo 2 is the exterior architecture reference, use the orange-red brick and mature tree visible through the glass. Photo 3 is the entrance reference, borrow the dark charcoal portal and understated black metal glazing. Set the scene at blue hour with warm directional track lighting and quiet cool window light, visibly realistic materials and precise upscale art direction, like a high-end realtime game environment. Keep it a faithful office. Put the reception desk and plant wall deep in the room and leave a wide uninterrupted horizontal fighting lane in the foreground between 67% and 93% down the frame, with the fighters’ foot line at around 80%. Move the existing colorful lounge seating to the far sides, outside the lane, with muted mustard and teal upholstery. Keep the central lower wall readable behind dark blue and red character costumes and leave clean upper space for an overlaid health HUD. Show the entire room in one straight-on wide camera view, avoid tilted horizons and dramatic perspective foreshortening. No people, combat, weapons, game UI, rain indoors, smoke, neon added to the architecture, floating props or added text. Render a refined real office with architectural depth and soft, restrained reflections rather than a cyberpunk set.
+
+</details>
+
+### Samantha animation sheets
+
+The [revised full-body portrait](art/samantha-it-tester.png) was created with built-in ImageGen and used for all four sprite atlases.
+
+- [Movement](dist/assets/samantha-movement.png) covers idle, walking, and jumping.
+- [Combat](dist/assets/samantha-combat.png) covers jab and kick anticipation, extension, and recovery.
+- [Reactions](dist/assets/samantha-reactions.png) covers guarding, stagger, K.O., and victory.
+- [Donut Volley](dist/assets/samantha-donuts.png) covers windup, release, and recovery. UDM Fighters draws the five projectiles at runtime.
+
+<details>
+<summary>Portrait prompt</summary>
+
+Create one full-body character render for UDM Fighters, a polished stylized 3D office arcade fighting game. Image 1 is the likeness reference for Samantha, IT Tester. Preserve her recognizable smiling face, natural proportions, fuller plus-size build, dark side-parted shoulder-length hair and silver hoop earrings. Adapt her white lace-shoulder blouse from the photo with a muted plum sleeveless utility vest, dark plum wide-leg trousers and practical black boots. Image 2 is a render style reference only: softly lit sculpted forms, confident acting, simplified painted skin, clean fabric planes, clear silhouettes. Keep Samantha visibly full-figured throughout, with lifelike adult proportions and a confident easy smile. Three-quarter standing ready stance facing slightly screen-right, both hands visible, full figure including both boots, generous padding. Use a rich plum and ivory palette to distinguish her on the roster. No props, effects, logo, text, floor, background, cast shadow, or backdrop haze. Genuine clean alpha transparency around the single figure.
+
+</details>
+
+<details>
+<summary>Portrait revision prompt</summary>
+
+Edit image 1, the full-body stylized Samantha character, with image 2 as a face reference. Make her body subtly fuller and rounder, especially through the middle, upper arms, hips and thighs. Give her a less tapered waist and slightly more room through the plum vest and trousers as they fit her. Keep the same adult height, natural head size, recognizable face, smile, hoop earrings, hair, hands, clothes, boots, pose, and stylized 3D rendering. Retain a natural and respectful character design. Full figure, isolated on genuine alpha transparency immediately around the character. No backdrop, floor, text, or shadow.
+
+</details>
+
+<details>
+<summary>Movement prompt</summary>
+
+Create one 2D fighting game sprite sheet based exactly on the supplied revised Samantha 3D-style portrait. Preserve her face, dark shoulder-length hair, silver hoops, ivory lace top, plum utility vest, wide-leg plum trousers and lace-up boots. Match her updated fuller midsection, rounded relaxed waist, broad hips and full upper arms in every pose. Keep natural adult height and her consistent build, including in action poses. Use the same sculpted stylized 3D game art. Wide 1536x1024 landscape canvas with EXACTLY three equally wide columns by two equally tall rows. Six distinct full-body poses, each wholly within its cell with clear gutters and head-to-boot framing, facing screen right in a fixed three-quarter side camera. Planted soles at a consistent baseline. Real alpha transparency around each silhouette including between limbs. No cast shadow, backdrop, ground plane, effects, text, or grid markings. Top left relaxed fighting idle, hands up and planted feet. Top middle second idle, arms a little higher, feet stay planted. Top right walking stride with front heel leading and rear foot trailing. Bottom left walking second step, opposite lead foot and back boot raised. Bottom middle jumping up with knees tucked. Bottom right descending into a landing, legs reaching toward ground.
+
+</details>
+
+<details>
+<summary>Combat prompt</summary>
+
+Create one 2D fighting game sprite sheet based exactly on the supplied revised Samantha 3D-style portrait. Preserve her face, dark shoulder-length hair, silver hoops, ivory lace top, plum utility vest, wide-leg plum trousers and lace-up boots. Match her updated fuller midsection, rounded relaxed waist, broad hips and full upper arms in every pose. Keep natural adult height and her consistent build, including in action poses. Use the same sculpted stylized 3D game art. Wide 1536x1024 landscape canvas with EXACTLY three equally wide columns by two equally tall rows. Six distinct full-body poses, each wholly within its cell with clear gutters and head-to-boot framing, facing screen right in a fixed three-quarter side camera. Planted soles at a consistent baseline. Real alpha transparency around each silhouette including between limbs. No cast shadow, backdrop, ground plane, effects, text, or grid markings. Top left jab anticipation with right fist pulled toward ribs. Top middle fully extended standing forward jab to the right. Top right side-kick windup with one knee up and foot tucked. Bottom left fully extended waist-high side kick to the right, keep foot entirely in own cell. Bottom middle retracting the kick, knee raised. Bottom right back in neutral ready stance.
+
+</details>
+
+<details>
+<summary>Reactions prompt</summary>
+
+Create one 2D fighting game sprite sheet based exactly on the supplied revised Samantha 3D-style portrait. Preserve her face, dark shoulder-length hair, silver hoops, ivory lace top, plum utility vest, wide-leg plum trousers and lace-up boots. Match her updated fuller midsection, rounded relaxed waist, broad hips and full upper arms in every pose. Keep natural adult height and her consistent build, including in action poses. Use the same sculpted stylized 3D game art. Wide 1536x1024 landscape canvas with EXACTLY three equally wide columns by two equally tall rows. Six distinct full-body poses, each wholly within its cell with clear gutters and head-to-boot framing, facing screen right in a fixed three-quarter side camera. Planted soles at a consistent baseline. Real alpha transparency around each silhouette including between limbs. No cast shadow, backdrop, ground plane, effects, text, or grid markings. Top left defensive guard, both forearms up. Top middle blocked hit recoil, arms crossed high. Top right staggers back toward the left with open hands. Bottom left defeated K.O. safely kneeling with one hand down, unharmed. Bottom middle composed smiling victory stance. Bottom right second victory with a confident thumbs up.
+
+</details>
+
+<details>
+<summary>Donuts prompt</summary>
+
+Create one 2D fighting game sprite sheet based exactly on the supplied revised Samantha 3D-style portrait. Preserve her face, dark shoulder-length hair, silver hoops, ivory lace top, plum utility vest, wide-leg plum trousers and lace-up boots. Match her updated fuller midsection, rounded relaxed waist, broad hips and full upper arms in every pose. Keep natural adult height and her consistent build, including in action poses. Use the same sculpted stylized 3D game art. Wide 1536x1024 landscape canvas with EXACTLY three equally wide columns by two equally tall rows. Six distinct full-body poses, each wholly within its cell with clear gutters and head-to-boot framing, facing screen right in a fixed three-quarter side camera. Planted soles at a consistent baseline. Real alpha transparency around each silhouette including between limbs. No cast shadow, backdrop, ground plane, effects, text, or grid markings. Six phases of a whimsical magical pastry volley. The donuts are rendered by the game, so draw no donuts or effects here. Top left neutral guard. Top middle starts reaching both hands toward her waist. Top right winds up with cupped hands pulled back by her torso. Bottom left release with both open palms pushed toward screen right at chest height. Bottom middle hands begin to lower in the follow through. Bottom right returns to grounded guard.
 
 </details>

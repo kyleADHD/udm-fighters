@@ -20,12 +20,14 @@ const bindings = [
 const roster = [
   { name: 'Brigette', color: '#b7b9ff', special: 'Laptop Toss', move: 'laptop' },
   { name: 'Tyron', color: '#ff8b7d', special: 'Hotfix Dash', move: 'rush' },
+  { name: 'Samantha', color: '#f3a9d5', special: 'Donut Volley', move: 'donuts' },
 ];
 const attacks = {
   jab: { end: .30, active: .09, range: 83, damage: 8, push: 125, stun: .20, gain: 10 },
   kick: { end: .49, active: .19, range: 110, damage: 14, push: 195, stun: .29, gain: 15 },
-  laptop: { end: .60, active: .24, cost: 40, damage: 20, push: 220, stun: .31, gain: 0 },
+  laptop: { end: .60, active: .24, projectile: true, cost: 40, damage: 20, push: 220, stun: .31, gain: 0 },
   rush: { end: .52, active: .13, window: .18, range: 92, cost: 40, damage: 23, push: 270, stun: .35, gain: 0 },
+  donuts: { end: .65, active: .27, projectile: true, cost: 40, damage: 4, chip: 1, push: 108, stun: .16, gain: 0 },
 };
 const backgrounds = ['bg', 'far-buildings', 'buildings', 'foreground'].map(name => sprite(name + '.png'));
 const spark = sprite('spark.png');
@@ -43,10 +45,11 @@ function sprite(filename) {
 }
 
 const elements = Object.fromEntries(
-  ['sound', 'pause', 'timer', 'round', 'player-role', 'opponent', 'message', 'overlay', 'panel-label', 'panel-title', 'panel-body', 'modes', 'character-select', 'title-screen', 'select-screen', 'result-screen', 'play', 'back', 'panel-action', 'change-fighter', 'start', 'controls']
+  ['sound', 'pause', 'timer', 'round', 'player-role', 'opponent', 'message', 'overlay', 'panel-label', 'panel-title', 'panel-body', 'modes', 'matchup-picks', 'character-select', 'title-screen', 'select-screen', 'result-screen', 'play', 'back', 'panel-action', 'change-fighter', 'start', 'controls']
     .map(id => [id, document.getElementById(id)])
 );
-const hud = roster.map((_, i) => ({
+const hud = [...document.querySelectorAll('.hud .combatant')].map((card, i) => ({
+  card, portrait: card.querySelector('img'), name: card.querySelector('.identity strong'),
   health: document.getElementById('health' + i),
   meter: document.getElementById('meter' + i),
   wins: document.getElementById('wins' + i),
@@ -54,7 +57,7 @@ const hud = roster.map((_, i) => ({
 
 const clips = {
   ui: 'ui.ogg', jab: 'jab.ogg', kick: 'kick.ogg', guard: 'guard.ogg',
-  laptop: 'laptop.ogg', rush: 'arc.ogg', fight: 'fight.ogg', ko: 'ko.ogg', round1: 'round1.ogg', round2: 'round2.ogg', round3: 'round3.ogg',
+  laptop: 'laptop.ogg', donuts: 'donuts.ogg', rush: 'arc.ogg', fight: 'fight.ogg', ko: 'ko.ogg', round1: 'round1.ogg', round2: 'round2.ogg', round3: 'round3.ogg',
 };
 let sound = true;
 const audio = Object.fromEntries(Object.entries(clips).map(([name, file]) => {
@@ -72,7 +75,8 @@ function play(name) {
 }
 
 let mode = 'cpu';
-let humanFighter = 0;
+const matchup = [0, 1];
+let selectingSlot = 0;
 let state = 'menu';
 let paused = false;
 let wins = [0, 0];
@@ -90,8 +94,8 @@ let particles = [];
 let fighters = newFighters();
 
 function newFighters() {
-  return roster.map((character, i) => ({
-    ...character, i, x: i ? 689 : 271, y: 0, vx: 0, vy: 0,
+  return matchup.map((characterIndex, i) => ({
+    ...roster[characterIndex], characterIndex, i, x: i ? 689 : 271, y: 0, vx: 0, vy: 0,
     face: i ? -1 : 1, hp: 100, charge: 50, stun: 0, guard: false,
     attack: null, queued: null, reaction: null, flash: 0, aiWait: 0, aiGuard: 0, walk: 0,
   }));
@@ -104,6 +108,7 @@ function setBanner(value, duration = 0) {
 }
 
 const fighterButtons = [...elements['character-select'].querySelectorAll('button')];
+const slotButtons = [...elements['matchup-picks'].querySelectorAll('button')];
 
 function showScreen(screen, focus) {
   for (const name of ['title', 'select', 'result']) elements[name + '-screen'].hidden = name !== screen;
@@ -120,7 +125,9 @@ function showTitle() {
 function showFighterSelect() {
   state = 'select';
   play('ui');
-  showScreen('select', fighterButtons[humanFighter]);
+  selectingSlot = 0;
+  updatePlayers();
+  showScreen('select', fighterButtons[matchup[0]]);
 }
 
 function showPanel(label, title, body, action, canChangeFighter) {
@@ -217,12 +224,12 @@ function finishRound() {
   state = 'matchEnd';
   setBanner('');
   elements.pause.disabled = true;
-  showPanel('Match complete', winner.name + ' wins', wins[humanFighter] + ' – ' + wins[1 - humanFighter], 'Rematch', true);
+  showPanel('Match complete', winner.name + ' wins', wins[0] + ' – ' + wins[1], 'Rematch', true);
 }
 
 function inputFor(fighter, other, dt) {
-  if (mode === 'local' || fighter.i === humanFighter) {
-    const map = bindings[fighter.i === humanFighter ? 0 : 1];
+  if (mode === 'local' || fighter.i === 0) {
+    const map = bindings[fighter.i];
     return {
       move: Number(keys.has(map.right)) - Number(keys.has(map.left)),
       jump: pressed.has(map.jump), guard: keys.has(map.guard),
@@ -233,8 +240,8 @@ function inputFor(fighter, other, dt) {
   const threat = projectiles.find(p => p.owner === other && (fighter.x - p.x) * p.vx > 0 && Math.abs(p.x - fighter.x) < 163);
   fighter.aiWait -= dt;
   fighter.aiGuard = Math.max(0, fighter.aiGuard - dt);
-  const laptopReady = fighter.move === 'laptop' && fighter.charge >= 40;
-  const stopDistance = laptopReady ? 235 : 75;
+  const rangedReady = attacks[fighter.move].projectile && fighter.charge >= 40;
+  const stopDistance = rangedReady ? 235 : 75;
   const input = { move: distance > stopDistance ? fighter.face : 0, jump: false, guard: fighter.aiGuard > 0 };
   if (fighter.aiWait <= 0 && !fighter.attack && !fighter.stun) {
     fighter.aiWait = .19 + Math.random() * .24;
@@ -244,7 +251,7 @@ function inputFor(fighter, other, dt) {
       if (!input.jump) fighter.aiGuard = .47;
     } else if (distance < 119 && other.attack && roll < .36) {
       fighter.aiGuard = .28;
-    } else if (distance < (laptopReady ? 310 : 186) && distance > 72 && fighter.charge >= 40 && roll < .50) {
+    } else if (distance < (rangedReady ? 310 : 186) && distance > 72 && fighter.charge >= 40 && roll < .50) {
       input.attack = 'special';
     } else if (distance < 106) {
       input.attack = roll < .49 && distance < 81 ? 'jab' : 'kick';
@@ -264,10 +271,10 @@ function beginAttack(fighter, action) {
   if (name === 'rush') play(name);
 }
 
-function impact(source, target, move, direction) {
+function impact(source, target, move, direction, count = 1) {
   if (!target.hp) return;
   const blocked = target.guard && target.face === -direction;
-  const damage = blocked ? (move.cost ? 4 : 0) : move.damage;
+  const damage = count * (blocked ? (move.chip ?? (move.cost ? 4 : 0)) : move.damage);
   target.hp = Math.max(0, target.hp - damage);
   target.stun = blocked ? .13 : move.stun;
   target.flash = blocked ? .08 : .16;
@@ -296,7 +303,8 @@ function updateFighter(fighter, input, dt) {
   if (input.attack) fighter.queued = { name: input.attack, time: .14 };
   if (fighter.queued && (fighter.queued.time -= dt) <= 0) fighter.queued = null;
   const free = !fighter.stun && !fighter.attack;
-  fighter.guard = free && input.guard && fighter.y === 0;
+  const holdingBlock = fighter.stun > 0 && fighter.reaction === 'block';
+  fighter.guard = (free || holdingBlock) && input.guard && fighter.y === 0;
   if (free && !fighter.guard && input.jump && fighter.y === 0) {
     fighter.vy = -515;
     burst(fighter.x, floor - 5, '#a589b6', 5, 'dust');
@@ -332,6 +340,22 @@ function advanceVertical(fighter, dt) {
   }
 }
 
+function launchProjectiles(fighter, action) {
+  const { name, move } = action;
+  const toss = name === 'donuts';
+  const spread = toss ? [-2, -1, 0, 1, 2] : [0];
+  play(name);
+  spread.forEach((offset, variant) => {
+    projectiles.push({
+      owner: fighter, kind: name, move, volley: action, variant, age: 0,
+      x: fighter.x + fighter.face * (72 - Math.abs(offset) * 6),
+      y: floor + fighter.y - (toss ? 104 : 109) + offset * 11,
+      vx: fighter.face * (540 - Math.abs(offset) * 42),
+      vy: toss ? offset * 35 - 10 : -64,
+    });
+  });
+}
+
 function resolveAttack(fighter, other) {
   const action = fighter.attack;
   if (!action) return null;
@@ -341,13 +365,9 @@ function resolveAttack(fighter, other) {
     return null;
   }
   if (action.hit || age < move.active) return null;
-  if (name === 'laptop') {
+  if (move.projectile) {
     action.hit = true;
-    play('laptop');
-    projectiles.push({
-      owner: fighter, x: fighter.x + fighter.face * 72, y: floor + fighter.y - 109,
-      vx: fighter.face * 540, vy: -64, age: 0,
-    });
+    launchProjectiles(fighter, action);
     return null;
   }
   const distance = (other.x - fighter.x) * fighter.face;
@@ -381,11 +401,12 @@ function advanceCombat(dt) {
     order[1].x = center + halfSpacing;
   }
   const hits = [resolveAttack(a, b), resolveAttack(b, a)].filter(Boolean);
+  const volleyHits = new Map();
   projectiles = projectiles.filter(p => {
     p.age += dt;
     p.x += p.vx * dt;
     p.y += p.vy * dt;
-    p.vy += 320 * dt;
+    p.vy += (p.kind === 'donuts' ? 110 : 320) * dt;
     if (p.y >= floor - 10) {
       burst(p.x, floor - 5, '#a4a7bd', 6, 'dust');
       return false;
@@ -393,12 +414,17 @@ function advanceCombat(dt) {
     const target = p.owner === a ? b : a;
     const feet = floor + target.y;
     if (Math.abs(target.x - p.x) < 34 && p.y >= feet - 136 && p.y <= feet - 24) {
-      hits.push([p.owner, target, attacks.laptop, Math.sign(p.vx)]);
+      const hit = [p.owner, target, p.move, Math.sign(p.vx)];
+      if (p.kind === 'donuts') {
+        const volley = volleyHits.get(p.volley);
+        if (volley) volley[4]++;
+        else volleyHits.set(p.volley, [...hit, 1]);
+      } else hits.push(hit);
       return false;
     }
     return p.x > -60 && p.x < width + 60;
   });
-  hits.forEach(hit => impact(...hit));
+  for (const hit of [...hits, ...volleyHits.values()]) impact(...hit);
   if (!a.hp || !b.hp || time === 0) endRound();
 }
 
@@ -574,11 +600,46 @@ const fighterAnchors = [
       [249,490,[136,26],[320,46]],
     ],
   },
+  {
+    movement: [
+      [262,504,[158,31],[357,50]],
+      [252,504,[148,30],[348,49]],
+      [247,503,[165,29],[342,19]],
+      [270,504,[358,49]],
+      [261,458],
+      [258,503,[169,38],[307,43]],
+    ],
+    combat: [
+      [259,500,[129,31],[372,47]],
+      [249,499,[113,31],[355,46]],
+      [195,499,[185,34]],
+      [181,503,[175,38]],
+      [216,503,[216,34]],
+      [248,503,[121,32],[359,49]],
+    ],
+    reactions: [
+      [258,503,[149,29],[353,49]],
+      [253,503,[147,29],[311,18],[365,30]],
+      [263,503,[140,29],[333,18],[384,28]],
+      [248,503,[242,137]],
+      [251,504,[160,30],[340,48]],
+      [251,504,[156,29],[340,48]],
+    ],
+    donuts: [
+      [259,504,[168,30],[337,44]],
+      [259,504,[168,29],[338,43]],
+      [259,505,[168,29],[338,43]],
+      [259,505,[167,30],[337,43]],
+      [259,505,[168,29],[338,43]],
+      [259,505,[168,29],[338,43]],
+    ],
+  },
 ];
 
 const specialTimings = {
   laptop: [.052, .15, attacks.laptop.active, .34, .46],
   rush: [.045, .09, attacks.rush.active, .33, .44],
+  donuts: [.055, .16, attacks.donuts.active, .43, .54],
 };
 
 function fighterPose(fighter) {
@@ -595,7 +656,7 @@ function fighterPose(fighter) {
       return [name, frame === -1 ? 5 : frame];
     }
     const start = name === 'kick' ? 2 : 0;
-    const hasRecoveryFrames = fighterAnchors[fighter.i].combat.length >= 6;
+    const hasRecoveryFrames = fighterAnchors[fighter.characterIndex].combat.length >= 6;
     if (age < move.active - .015) return ['combat', start];
     if (age < move.active + .10) return ['combat', start + 1];
     if (age < move.end - .06) return ['combat', hasRecoveryFrames && name === 'kick' ? 4 : start];
@@ -627,11 +688,11 @@ function drawShadow(x, y, width, depth, opacity) {
 function drawFighter(fighter) {
   const { x, y, face, hp, flash } = fighter;
   const [name, index] = fighterPose(fighter);
-  const atlas = fighterSprites[fighter.i][name];
+  const atlas = fighterSprites[fighter.characterIndex][name];
   if (!available(atlas)) return;
   const cellWidth = Math.floor(atlas.naturalWidth / 3);
   const cellHeight = Math.floor(atlas.naturalHeight / 2);
-  const [anchorX, anchorY, ...contacts] = fighterAnchors[fighter.i][name][index];
+  const [anchorX, anchorY, ...contacts] = fighterAnchors[fighter.characterIndex][name][index];
   const sx = index % 3 * cellWidth;
   const sy = Math.floor(index / 3) * cellHeight;
   const sole = Math.round(anchorY * cellHeight / 512);
@@ -712,6 +773,32 @@ function drawLaptop(p) {
   ctx.restore();
 }
 
+const donutGlazes = ['#f38bbd', '#9c534a', '#ffdb9d', '#cf9df3', '#6edbdb'];
+const sprinkleColors = ['#fff4c5', '#ef4369', '#fff9ef', '#8ce8cd'];
+
+function drawDonut(p) {
+  const direction = Math.sign(p.vx);
+  ctx.save();
+  ctx.translate(p.x, stageY(p.y));
+  ctx.rotate(direction * (p.age * 10 + p.variant * .65));
+  ctx.scale(1, .70 + Math.abs(Math.cos(p.age * 7 + p.variant)) * .25);
+  for (const [radius, y, color] of [[15, 2, '#854725'], [15, 0, '#ce8747'], [12.6, -.8, donutGlazes[p.variant]]]) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(0, y, radius, 0, Math.PI * 2);
+    ctx.moveTo(6, y);
+    ctx.arc(0, y, 6, 0, Math.PI * 2);
+    ctx.fill('evenodd');
+  }
+  for (let i = 0; i < 8; i++) {
+    const angle = i * Math.PI / 4 + p.variant * .45;
+    const x = Math.cos(angle) * 9.7;
+    const y = Math.sin(angle) * 9.7 - .8;
+    line(sprinkleColors[i % sprinkleColors.length], 1.6, [[x - 1.5, y - .5], [x + 1.3, y + .6]]);
+  }
+  ctx.restore();
+}
+
 function render() {
   ctx.save();
   if (shake > 0) ctx.translate(Math.sin(effectTime * 180) * shake, Math.cos(effectTime * 153) * shake * .3);
@@ -721,7 +808,10 @@ function render() {
     return;
   }
   for (const fighter of fighters) drawFighter(fighter);
-  projectiles.forEach(drawLaptop);
+  for (const p of projectiles) {
+    if (p.kind === 'donuts') drawDonut(p);
+    else drawLaptop(p);
+  }
   for (const hit of slashes) {
     const progress = hit.life / .22;
     ctx.save();
@@ -767,16 +857,32 @@ const keyIcons = { '←': 'arrow_left', '→': 'arrow_right', '↑': 'arrow_up',
 
 function updatePlayers() {
   const local = mode === 'local';
-  const roles = roster.map((_, i) => i === humanFighter ? 'P1' : local ? 'P2' : 'CPU');
+  const roles = ['P1', local ? 'P2' : 'CPU'];
   elements['player-role'].textContent = roles[0];
   elements.opponent.textContent = roles[1];
+  for (const [i, characterIndex] of matchup.entries()) {
+    const { name } = roster[characterIndex];
+    const card = hud[i];
+    card.card.className = 'combatant ' + (i ? 'combatant-right ' : '') + name.toLowerCase();
+    card.name.textContent = name;
+    card.portrait.src = 'assets/' + name.toLowerCase() + '-portrait.png';
+    card.health.setAttribute('aria-label', name + ' health');
+    card.meter.setAttribute('aria-label', name + ' special charge');
+    card.wins.setAttribute('aria-label', name + ' round wins: ' + wins[i]);
+    slotButtons[i].setAttribute('aria-pressed', i === selectingSlot);
+    slotButtons[i].querySelector('span').textContent = roles[i];
+    slotButtons[i].querySelector('strong').textContent = name;
+  }
+  elements['character-select'].setAttribute('aria-label', roles[selectingSlot] + ' fighter');
   for (const [i, button] of fighterButtons.entries()) {
-    button.setAttribute('aria-pressed', i === humanFighter);
-    button.querySelector('.assignment').textContent = roles[i];
+    button.setAttribute('aria-pressed', i === matchup[selectingSlot]);
+    const assignment = button.querySelector('.assignment');
+    assignment.textContent = roles[matchup.indexOf(i)] || '';
+    assignment.hidden = !assignment.textContent;
   }
   document.querySelector('#touch').hidden = local;
-  const playerControls = local ? [[humanFighter, 0], [1 - humanFighter, 1]] : [[humanFighter, 0]];
-  elements.controls.innerHTML = playerControls.map(([fighter, layout]) => {
+  const playerControls = local ? matchup.entries() : [[0, matchup[0]]];
+  elements.controls.innerHTML = [...playerControls].map(([layout, fighter]) => {
     const character = roster[fighter];
     const labels = controlLabels[layout].map(group => {
       const action = group.at(-1);
@@ -827,9 +933,18 @@ for (const button of elements.modes.querySelectorAll('button')) {
 }
 
 function chooseFighter(index) {
-  humanFighter = index;
+  const otherSlot = 1 - selectingSlot;
+  if (matchup[otherSlot] === index) matchup[otherSlot] = matchup[selectingSlot];
+  matchup[selectingSlot] = index;
   play('ui');
   updatePlayers();
+}
+for (const [i, button] of slotButtons.entries()) {
+  button.addEventListener('click', () => {
+    selectingSlot = i;
+    play('ui');
+    updatePlayers();
+  });
 }
 for (const [i, button] of fighterButtons.entries()) {
   button.addEventListener('click', () => chooseFighter(i));
@@ -845,7 +960,8 @@ window.addEventListener('keydown', event => {
   }
   if (state === 'select' && (event.code === 'ArrowLeft' || event.code === 'ArrowRight')) {
     event.preventDefault();
-    const index = event.code === 'ArrowLeft' ? 0 : 1;
+    const step = event.code === 'ArrowLeft' ? -1 : 1;
+    const index = (matchup[selectingSlot] + step + roster.length) % roster.length;
     chooseFighter(index);
     fighterButtons[index].focus({ preventScroll: true });
     return;
