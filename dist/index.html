@@ -3,55 +3,101 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Neon Clash is an original two-player browser arcade fighter.">
-  <title>Neon Clash</title>
+  <meta name="description" content="Fight as Brigette or Tyron in UDM Fighters, a two-player browser arcade game.">
+  <title>UDM Fighters</title>
   <link rel="stylesheet" href="style.css">
   <script src="game.js" defer></script>
 </head>
 <body>
   <main class="cabinet">
     <header class="top">
-      <div class="brand"><span class="mark" aria-hidden="true"></span><h1>NEON<span>CLASH</span></h1></div>
+      <h1 class="brand" aria-label="UDM Fighters"><span class="header-logo" aria-hidden="true"></span><span class="brand-name">Fighters</span></h1>
       <nav aria-label="Game options">
         <button id="sound" aria-pressed="true">Sound on</button>
         <button id="pause" disabled>Pause</button>
       </nav>
     </header>
+
     <section class="arena" aria-label="UDM reception fighting arena">
       <canvas id="stage" width="1440" height="675" aria-label="Arcade fighting game"></canvas>
       <div class="hud">
         <div class="combatant brigette">
-          <div class="identity"><strong title="Head of IT">BRIGETTE</strong><span id="player-role">P1</span></div>
-          <div class="health" id="health0" role="meter" aria-label="Brigette health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i></i></div>
-          <div class="meter" id="meter0" role="meter" aria-label="Brigette special charge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><i></i></div>
-          <div class="wins" id="wins0" aria-label="Brigette round wins"></div>
+          <span class="hud-portrait"><img src="assets/brigette-portrait.png" alt=""></span>
+          <div class="gauges">
+            <div class="identity"><strong>Brigette</strong><span id="player-role">P1</span></div>
+            <div class="health" id="health0" role="meter" aria-label="Brigette health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i></i></div>
+            <div class="gauge-row">
+              <div class="meter" id="meter0" role="meter" aria-label="Brigette special charge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><i></i></div>
+              <div class="wins" id="wins0" aria-label="Brigette round wins"></div>
+            </div>
+          </div>
         </div>
-        <div class="clock"><b id="timer">60</b><span id="round">ROUND 1</span></div>
+        <div class="clock"><b id="timer">60</b><span id="round">Round 1</span></div>
         <div class="combatant tyron">
-          <div class="identity"><strong title="IT Developer Manager">TYRON</strong><span id="opponent">CPU</span></div>
-          <div class="health" id="health1" role="meter" aria-label="Tyron health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i></i></div>
-          <div class="meter" id="meter1" role="meter" aria-label="Tyron special charge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><i></i></div>
-          <div class="wins" id="wins1" aria-label="Tyron round wins"></div>
+          <span class="hud-portrait"><img src="assets/tyron-portrait.png" alt=""></span>
+          <div class="gauges">
+            <div class="identity"><strong>Tyron</strong><span id="opponent">CPU</span></div>
+            <div class="health" id="health1" role="meter" aria-label="Tyron health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i></i></div>
+            <div class="gauge-row">
+              <div class="meter" id="meter1" role="meter" aria-label="Tyron special charge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><i></i></div>
+              <div class="wins" id="wins1" aria-label="Tyron round wins"></div>
+            </div>
+          </div>
         </div>
       </div>
       <div class="message" id="message" role="status" hidden></div>
-      <div class="overlay" id="overlay">
-        <div class="panel">
-          <span class="eyebrow" id="panel-label">UDM RECEPTION</span>
-          <h2 id="panel-title">NEON <em>CLASH</em></h2>
-          <p id="panel-body">Win two rounds to take the match.</p>
-          <div class="modes" id="modes" aria-label="Opponent">
-            <button data-mode="cpu" aria-pressed="true">Vs CPU</button>
-            <button data-mode="local" aria-pressed="false">Local 2P</button>
+
+      <div class="overlay" id="overlay" data-screen="title">
+        <div class="title-screen" id="title-screen">
+          <div class="title-portraits" aria-hidden="true">
+            <img class="brigette-art" src="assets/brigette-portrait.png" alt="">
+            <img class="tyron-art" src="assets/tyron-portrait.png" alt="">
           </div>
-          <div class="character-select" id="character-select" role="group" aria-label="Your fighter">
-            <button data-fighter="0" aria-pressed="true">Brigette</button>
-            <button data-fighter="1" aria-pressed="false">Tyron</button>
+          <div class="title-copy">
+            <span class="eyebrow">UDM Reception</span>
+            <h2 aria-label="UDM Fighters"><span class="hero-logo" aria-hidden="true"></span><em>Fighters</em></h2>
+            <button class="primary" id="play">Choose fighter</button>
           </div>
-          <button class="primary" id="start">Start match</button>
+        </div>
+
+        <div class="select-screen" id="select-screen" hidden>
+          <header class="select-header">
+            <button class="quiet" id="back">Back</button>
+            <h2>Select fighter</h2>
+            <div class="modes" id="modes" role="group" aria-label="Match mode">
+              <button data-mode="cpu" aria-pressed="true">Vs CPU</button>
+              <button data-mode="local" aria-pressed="false">Local 2P</button>
+            </div>
+          </header>
+          <div class="roster" id="character-select" role="group" aria-label="Player 1 fighter">
+            <button class="fighter-card brigette" data-fighter="0" aria-pressed="true" aria-label="Brigette, Head of IT">
+              <span class="assignment">P1</span>
+              <img src="assets/brigette-portrait.png" alt="">
+              <span class="fighter-details"><strong>Brigette</strong><span>Head of IT</span><span class="move-name">Laptop Toss</span></span>
+            </button>
+            <button class="fighter-card tyron" data-fighter="1" aria-pressed="false" aria-label="Tyron, IT Developer Manager">
+              <span class="assignment">CPU</span>
+              <img src="assets/tyron-portrait.png" alt="">
+              <span class="fighter-details"><strong>Tyron</strong><span>IT Developer Manager</span><span class="move-name">Hotfix Dash</span></span>
+            </button>
+          </div>
+          <div class="select-actions"><button class="primary" id="start">Start match</button></div>
+        </div>
+
+        <div class="result-screen" id="result-screen" hidden>
+          <div class="result-panel">
+            <span class="eyebrow" id="panel-label">UDM Reception</span>
+            <h2 id="panel-title"></h2>
+            <p id="panel-body"></p>
+            <div class="result-actions">
+              <button class="primary" id="panel-action"></button>
+              <button class="quiet" id="change-fighter">Select fighter</button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
+
     <section id="touch" class="touch" aria-label="Touch controls">
       <div aria-label="Movement">
         <button data-key="KeyA" aria-label="Move left">◀</button>

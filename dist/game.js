@@ -2,7 +2,9 @@
 
 const canvas = document.querySelector('#stage');
 const ctx = canvas.getContext('2d');
-const floor = 358;
+const floor = 366;
+const fighterScale = 1.20;
+const fighterSpacing = 64;
 const width = 960;
 const height = 450;
 ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
@@ -41,7 +43,7 @@ function sprite(filename) {
 }
 
 const elements = Object.fromEntries(
-  ['sound', 'pause', 'timer', 'round', 'player-role', 'opponent', 'message', 'overlay', 'panel-label', 'panel-title', 'panel-body', 'modes', 'character-select', 'start', 'controls']
+  ['sound', 'pause', 'timer', 'round', 'player-role', 'opponent', 'message', 'overlay', 'panel-label', 'panel-title', 'panel-body', 'modes', 'character-select', 'title-screen', 'select-screen', 'result-screen', 'play', 'back', 'panel-action', 'change-fighter', 'start', 'controls']
     .map(id => [id, document.getElementById(id)])
 );
 const hud = roster.map((_, i) => ({
@@ -101,14 +103,33 @@ function setBanner(value, duration = 0) {
   bannerTime = duration;
 }
 
-function showPanel(label, title, body, button, chooseMode) {
+const fighterButtons = [...elements['character-select'].querySelectorAll('button')];
+
+function showScreen(screen, focus) {
+  for (const name of ['title', 'select', 'result']) elements[name + '-screen'].hidden = name !== screen;
+  elements.overlay.dataset.screen = screen;
+  elements.overlay.hidden = false;
+  focus.focus({ preventScroll: true });
+}
+
+function showTitle() {
+  state = 'menu';
+  showScreen('title', elements.play);
+}
+
+function showFighterSelect() {
+  state = 'select';
+  play('ui');
+  showScreen('select', fighterButtons[humanFighter]);
+}
+
+function showPanel(label, title, body, action, canChangeFighter) {
   elements['panel-label'].textContent = label;
   elements['panel-title'].textContent = title;
   elements['panel-body'].textContent = body;
-  elements.start.textContent = button;
-  elements.modes.hidden = !chooseMode;
-  elements['character-select'].hidden = !chooseMode || mode !== 'cpu';
-  elements.overlay.hidden = false;
+  elements['panel-action'].textContent = action;
+  elements['change-fighter'].hidden = !canChangeFighter;
+  showScreen('result', elements['panel-action']);
 }
 
 function updateHud() {
@@ -149,6 +170,7 @@ function beginRound() {
   updateHud();
 }
 function beginMatch() {
+  keys.clear();
   wins = [0, 0];
   round = 1;
   beginRound();
@@ -161,7 +183,10 @@ function togglePause() {
   pressed.clear();
   elements.pause.textContent = paused ? 'Resume' : 'Pause';
   if (paused) showPanel('UDM RECEPTION', 'PAUSED', 'Press Esc or choose Resume to continue.', 'Resume', false);
-  else elements.overlay.hidden = true;
+  else {
+    elements.overlay.hidden = true;
+    elements.pause.focus({ preventScroll: true });
+  }
 }
 
 function endRound() {
@@ -192,13 +217,12 @@ function finishRound() {
   state = 'matchEnd';
   setBanner('');
   elements.pause.disabled = true;
-  showPanel('MATCH COMPLETE', winner.name.toUpperCase() + ' WINS', wins[0] + ' – ' + wins[1], 'Rematch', true);
-  elements.start.focus();
+  showPanel('Match complete', winner.name + ' wins', wins[humanFighter] + ' – ' + wins[1 - humanFighter], 'Rematch', true);
 }
 
 function inputFor(fighter, other, dt) {
   if (mode === 'local' || fighter.i === humanFighter) {
-    const map = bindings[mode === 'local' ? fighter.i : 0];
+    const map = bindings[fighter.i === humanFighter ? 0 : 1];
     return {
       move: Number(keys.has(map.right)) - Number(keys.has(map.left)),
       jump: pressed.has(map.jump), guard: keys.has(map.guard),
@@ -321,7 +345,7 @@ function resolveAttack(fighter, other) {
     action.hit = true;
     play('laptop');
     projectiles.push({
-      owner: fighter, x: fighter.x + fighter.face * 64, y: floor + fighter.y - 109,
+      owner: fighter, x: fighter.x + fighter.face * 72, y: floor + fighter.y - 109,
       vx: fighter.face * 540, vy: -64, age: 0,
     });
     return null;
@@ -350,10 +374,11 @@ function advanceCombat(dt) {
   const order = a.x <= b.x ? [a, b] : [b, a];
   updateFighter(a, inputA, dt);
   updateFighter(b, inputB, dt);
-  if (Math.abs(a.y - b.y) < 80 && order[1].x - order[0].x < 55) {
-    const center = clamp((a.x + b.x) / 2, 72.5, width - 72.5);
-    order[0].x = center - 27.5;
-    order[1].x = center + 27.5;
+  if (Math.abs(a.y - b.y) < 80 && order[1].x - order[0].x < fighterSpacing) {
+    const halfSpacing = fighterSpacing / 2;
+    const center = clamp((a.x + b.x) / 2, 45 + halfSpacing, width - 45 - halfSpacing);
+    order[0].x = center - halfSpacing;
+    order[1].x = center + halfSpacing;
   }
   const hits = [resolveAttack(a, b), resolveAttack(b, a)].filter(Boolean);
   projectiles = projectiles.filter(p => {
@@ -480,19 +505,74 @@ function scenery() {
   }
 }
 
-// Ground and hip anchors for each sprite cell, in pixels on a 512-pixel grid.
+// Each pose stores its horizontal pivot, sole line, and the center and half-width of each floor contact.
+// All coordinates are measured in a 512-pixel sprite cell.
 const fighterAnchors = [
   {
-    movement: [[262, 493], [262, 493], [256, 488], [266, 495], [266, 465], [257, 484]],
-    combat: [[263, 488], [241, 488], [216, 485], [187, 490]],
-    reactions: [[281, 496], [264, 496], [233, 495], [266, 494], [252, 493], [229, 494]],
-    laptop: [[257, 492], [235, 492], [224, 492], [220, 499], [233, 495], [233, 498]],
+    movement: [
+      [262,494,[187,29],[323,41]],
+      [262,494,[188,29],[323,41]],
+      [256,491,[167,24],[352,17]],
+      [266,495,[289,38]],
+      [266,465],
+      [257,485,[202,18],[312,8]],
+    ],
+    combat: [
+      [263,489,[149,26],[357,43]],
+      [241,489,[133,23],[349,42]],
+      [216,487,[217,45]],
+      [187,489,[179,27]],
+    ],
+    reactions: [
+      [281,496,[185,29],[362,44]],
+      [264,496,[168,29],[347,44]],
+      [233,496,[235,56]],
+      [266,493,[155,15],[230,43],[356,43]],
+      [252,494,[178,26],[307,43]],
+      [229,493,[168,26],[283,42]],
+    ],
+    laptop: [
+      [257,494,[182,28],[318,42]],
+      [235,494,[140,29],[290,16],[334,26]],
+      [224,494,[111,28],[308,44]],
+      [220,498,[113,29],[312,44]],
+      [233,498,[111,30],[304,44]],
+      [233,498,[140,28],[306,43]],
+    ],
   },
   {
-    movement: [[276, 480], [267, 480], [258, 479], [272, 489], [255, 452], [257, 491]],
-    combat: [[265, 473], [243, 473], [222, 472], [204, 475], [233, 476], [248, 476]],
-    reactions: [[272, 488], [263, 488], [249, 488], [267, 493], [249, 496], [237, 496]],
-    rush: [[258, 487], [245, 487], [286, 486], [282, 489], [253, 488], [249, 491]],
+    movement: [
+      [276,480,[179,27],[334,42]],
+      [267,480,[165,28],[329,42]],
+      [258,477,[137,40],[336,17]],
+      [272,488,[357,44]],
+      [255,452],
+      [257,490,[191,13],[284,17]],
+    ],
+    combat: [
+      [265,473,[162,23],[356,43]],
+      [243,472,[143,23],[336,41]],
+      [222,473,[202,23]],
+      [204,475,[202,24]],
+      [233,475,[210,24]],
+      [248,474,[148,23],[344,42]],
+    ],
+    reactions: [
+      [272,489,[144,25],[373,48]],
+      [263,489,[147,26],[323,48]],
+      [249,489,[131,26],[318,13],[372,29]],
+      [267,493,[142,22],[225,53],[373,47]],
+      [249,496,[170,24],[289,45]],
+      [237,496,[149,24],[277,45]],
+    ],
+    rush: [
+      [258,487,[164,24],[307,44]],
+      [245,487,[138,26],[322,45]],
+      [286,486,[83,15],[296,47]],
+      [282,490,[90,27],[392,50]],
+      [253,489,[134,29],[345,48]],
+      [249,490,[136,26],[320,46]],
+    ],
   },
 ];
 
@@ -529,38 +609,64 @@ function fighterPose(fighter) {
   return ['movement', Math.floor(effectTime * 3) % 2];
 }
 
+function stageY(worldY) {
+  return floor + (worldY - floor) * fighterScale;
+}
+
+function drawShadow(x, y, width, depth, opacity) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(width, depth);
+  const shade = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+  shade.addColorStop(0, 'rgba(17,11,7,' + opacity + ')');
+  shade.addColorStop(1, '#110b0700');
+  rect(shade, -1, -1, 2, 2);
+  ctx.restore();
+}
+
 function drawFighter(fighter) {
-  const { x, y, face, hp, flash, walk } = fighter;
+  const { x, y, face, hp, flash } = fighter;
   const [name, index] = fighterPose(fighter);
   const atlas = fighterSprites[fighter.i][name];
   if (!available(atlas)) return;
   const cellWidth = Math.floor(atlas.naturalWidth / 3);
   const cellHeight = Math.floor(atlas.naturalHeight / 2);
-  const [anchorX, anchorY] = fighterAnchors[fighter.i][name][index];
-  const scale = 156 / cellHeight;
+  const [anchorX, anchorY, ...contacts] = fighterAnchors[fighter.i][name][index];
+  const sx = index % 3 * cellWidth;
+  const sy = Math.floor(index / 3) * cellHeight;
+  const sole = Math.round(anchorY * cellHeight / 512);
+  const sourceHeight = Math.min(cellHeight, sole + 3);
+  const scale = 156 * fighterScale / cellHeight;
+  const pixelScale = cellWidth / 512 * scale;
   const frameWidth = cellWidth * scale;
-  const frameHeight = cellHeight * scale;
-  const source = [index % 3 * cellWidth, Math.floor(index / 3) * cellHeight, cellWidth, cellHeight];
-  const drawX = -anchorX / 512 * frameWidth;
-  const drawY = -anchorY / 512 * frameHeight;
-  let bounce = 0;
-  if (name === 'movement' && index <= 1) bounce = Math.sin(effectTime * 7) * 1.25;
-  else if (name === 'movement' && index <= 3) bounce = -Math.abs(Math.sin(walk * 1.8)) * 3;
-  const fade = 1 - Math.min(.75, -y / 150);
+  const frameHeight = sourceHeight * scale;
+  const drawX = -anchorX * pixelScale;
+  const drawY = -sole * scale;
+  const footY = stageY(floor + y);
+  const air = clamp((floor - footY) / 125, 0, 1);
+
+  if (y === 0) {
+    const reflectionDepth = Math.floor(cellHeight * .17);
+    ctx.save();
+    ctx.translate(x, floor + .5);
+    ctx.scale(face, -.33);
+    ctx.globalAlpha = .17;
+    ctx.drawImage(atlas, sx, sy + sole - reflectionDepth, cellWidth, reflectionDepth,
+      drawX, -reflectionDepth * scale, frameWidth, reflectionDepth * scale);
+    ctx.restore();
+  }
+  drawShadow(x, floor + 5, 58 + air * 12, 12 + air * 5, .47 - air * .36);
+  if (y === 0) {
+    for (const [bootX, radius] of contacts) {
+      drawShadow(x + face * (bootX - anchorX) * pixelScale, floor + 1.7, radius * pixelScale + 4, 4.8, .70);
+    }
+  }
 
   ctx.save();
-  ctx.translate(x, floor + 4);
-  ctx.scale(39 + y / 10, 9);
-  const shadow = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-  shadow.addColorStop(0, 'rgba(10,8,7,' + (fade * .58) + ')');
-  shadow.addColorStop(1, '#0a080700');
-  rect(shadow, -1, -1, 2, 2);
-  ctx.restore();
-
-  ctx.save();
-  ctx.translate(Math.round(x), Math.round(floor + y + bounce));
+  ctx.translate(x, footY);
   ctx.scale(face, 1);
   ctx.imageSmoothingEnabled = true;
+  const source = [sx, sy, cellWidth, sourceHeight];
   if (name === 'rush' && (index === 2 || index === 3) && Math.abs(fighter.vx) > 500) {
     ctx.save();
     ctx.filter = 'brightness(1.6) saturate(1.8)';
@@ -587,7 +693,7 @@ function burst(x, y, color, count, type) {
 function drawLaptop(p) {
   const direction = Math.sign(p.vx);
   ctx.save();
-  ctx.translate(p.x, p.y);
+  ctx.translate(p.x, stageY(p.y));
   ctx.rotate(p.age * 8.5 * direction - .38 * direction);
   ctx.scale(direction, 1);
   ctx.shadowColor = '#0009';
@@ -610,12 +716,16 @@ function render() {
   ctx.save();
   if (shake > 0) ctx.translate(Math.sin(effectTime * 180) * shake, Math.cos(effectTime * 153) * shake * .3);
   scenery();
+  if (state === 'menu' || state === 'select') {
+    ctx.restore();
+    return;
+  }
   for (const fighter of fighters) drawFighter(fighter);
   projectiles.forEach(drawLaptop);
   for (const hit of slashes) {
     const progress = hit.life / .22;
     ctx.save();
-    ctx.translate(hit.x, hit.y);
+    ctx.translate(hit.x, stageY(hit.y));
     ctx.scale(hit.direction, 1);
     ctx.globalCompositeOperation = 'screen';
     ctx.globalAlpha = progress;
@@ -639,11 +749,11 @@ function render() {
     const asset = p.type === 'dust' ? dust : spark;
     if (available(asset)) {
       const size = p.type === 'dust' ? 16 + (1 - progress) * 14 : 7 + progress * 13;
-      ctx.drawImage(asset, p.x - size / 2, p.y - size / 2, size, size);
+      ctx.drawImage(asset, p.x - size / 2, stageY(p.y) - size / 2, size, size);
     } else if (p.type === 'spark') {
-      line(p.color, 2 + progress * 2, [[p.x, p.y], [p.x - p.vx * .048, p.y - p.vy * .048]]);
+      line(p.color, 2 + progress * 2, [[p.x, stageY(p.y)], [p.x - p.vx * .048, stageY(p.y - p.vy * .048)]]);
     } else {
-      rect(p.color, p.x, p.y, 3 + (1 - progress) * 6, 3);
+      rect(p.color, p.x, stageY(p.y), 3 + (1 - progress) * 6, 3);
     }
   }
   ctx.restore();
@@ -657,11 +767,15 @@ const keyIcons = { '←': 'arrow_left', '→': 'arrow_right', '↑': 'arrow_up',
 
 function updatePlayers() {
   const local = mode === 'local';
-  elements['player-role'].textContent = local || humanFighter === 0 ? 'P1' : 'CPU';
-  elements.opponent.textContent = local ? 'P2' : humanFighter === 1 ? 'P1' : 'CPU';
-  elements['character-select'].hidden = local;
+  const roles = roster.map((_, i) => i === humanFighter ? 'P1' : local ? 'P2' : 'CPU');
+  elements['player-role'].textContent = roles[0];
+  elements.opponent.textContent = roles[1];
+  for (const [i, button] of fighterButtons.entries()) {
+    button.setAttribute('aria-pressed', i === humanFighter);
+    button.querySelector('.assignment').textContent = roles[i];
+  }
   document.querySelector('#touch').hidden = local;
-  const playerControls = local ? [[0, 0], [1, 1]] : [[humanFighter, 0]];
+  const playerControls = local ? [[humanFighter, 0], [1 - humanFighter, 1]] : [[humanFighter, 0]];
   elements.controls.innerHTML = playerControls.map(([fighter, layout]) => {
     const character = roster[fighter];
     const labels = controlLabels[layout].map(group => {
@@ -682,7 +796,14 @@ function updatePlayers() {
   }
 }
 
+elements.play.addEventListener('click', showFighterSelect);
+elements.back.addEventListener('click', showTitle);
+elements['change-fighter'].addEventListener('click', showFighterSelect);
 elements.start.addEventListener('click', () => {
+  play('ui');
+  beginMatch();
+});
+elements['panel-action'].addEventListener('click', () => {
   play('ui');
   if (paused) togglePause();
   else beginMatch();
@@ -705,26 +826,36 @@ for (const button of elements.modes.querySelectorAll('button')) {
   });
 }
 
-for (const button of elements['character-select'].querySelectorAll('button')) {
-  button.addEventListener('click', () => {
-    humanFighter = Number(button.dataset.fighter);
-    for (const option of elements['character-select'].querySelectorAll('button')) {
-      option.setAttribute('aria-pressed', option === button);
-    }
-    play('ui');
-    updatePlayers();
-  });
+function chooseFighter(index) {
+  humanFighter = index;
+  play('ui');
+  updatePlayers();
+}
+for (const [i, button] of fighterButtons.entries()) {
+  button.addEventListener('click', () => chooseFighter(i));
 }
 
 const gameKeys = new Set(bindings.flatMap(Object.values));
 window.addEventListener('keydown', event => {
-  if (event.code === 'Escape' && !event.repeat) togglePause();
-  if (!gameKeys.has(event.code) || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (event.ctrlKey || event.metaKey || event.altKey) return;
+  if (event.code === 'Escape' && !event.repeat) {
+    if (state === 'select') showTitle();
+    else togglePause();
+    return;
+  }
+  if (state === 'select' && (event.code === 'ArrowLeft' || event.code === 'ArrowRight')) {
+    event.preventDefault();
+    const index = event.code === 'ArrowLeft' ? 0 : 1;
+    chooseFighter(index);
+    fighterButtons[index].focus({ preventScroll: true });
+    return;
+  }
+  if (!gameKeys.has(event.code) || paused || !['intro', 'live'].includes(state)) return;
   event.preventDefault();
-  if (paused || !['intro', 'live'].includes(state)) return;
   if (!keys.has(event.code)) pressed.add(event.code);
   keys.add(event.code);
 });
+
 window.addEventListener('keyup', event => keys.delete(event.code));
 for (const button of document.querySelectorAll('#touch button')) {
   const code = button.dataset.key;
