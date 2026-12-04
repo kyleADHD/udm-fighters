@@ -17,7 +17,7 @@ const bindings = [
 ];
 const roster = [
   { name: 'Brigette', color: '#b7b9ff', special: 'Laptop Toss', move: 'laptop' },
-  { name: 'Volt', color: '#6deafb', special: 'Arc Rush', move: 'rush' },
+  { name: 'Tyron', color: '#ff8b7d', special: 'Hotfix Dash', move: 'rush' },
 ];
 const attacks = {
   jab: { end: .30, active: .09, range: 83, damage: 8, push: 125, stun: .20, gain: 10 },
@@ -29,12 +29,10 @@ const backgrounds = ['bg', 'far-buildings', 'buildings', 'foreground'].map(name 
 const spark = sprite('spark.png');
 const dust = sprite('dust.png');
 const slashes = [];
-const stageArt = sprite('skyline-foundry.png');
-const fighterArt = sprite('fighter-poses.png');
-const motionArt = sprite('fighter-motion.png');
-const brigetteArt = Object.fromEntries(
-  ['movement', 'combat', 'reactions', 'laptop'].map(name => [name, sprite('brigette-' + name + '.png')])
-);
+const stageArt = sprite('udm-reception.png');
+const fighterSprites = roster.map(({ name, move }) => Object.fromEntries(
+  ['movement', 'combat', 'reactions', move].map(sheet => [sheet, sprite(name.toLowerCase() + '-' + sheet + '.png')])
+));
 
 function sprite(filename) {
   const asset = new Image();
@@ -43,7 +41,7 @@ function sprite(filename) {
 }
 
 const elements = Object.fromEntries(
-  ['sound', 'pause', 'timer', 'round', 'opponent', 'message', 'overlay', 'panel-label', 'panel-title', 'panel-body', 'modes', 'start', 'controls']
+  ['sound', 'pause', 'timer', 'round', 'player-role', 'opponent', 'message', 'overlay', 'panel-label', 'panel-title', 'panel-body', 'modes', 'character-select', 'start', 'controls']
     .map(id => [id, document.getElementById(id)])
 );
 const hud = roster.map((_, i) => ({
@@ -72,6 +70,7 @@ function play(name) {
 }
 
 let mode = 'cpu';
+let humanFighter = 0;
 let state = 'menu';
 let paused = false;
 let wins = [0, 0];
@@ -108,13 +107,13 @@ function showPanel(label, title, body, button, chooseMode) {
   elements['panel-body'].textContent = body;
   elements.start.textContent = button;
   elements.modes.hidden = !chooseMode;
+  elements['character-select'].hidden = !chooseMode || mode !== 'cpu';
   elements.overlay.hidden = false;
 }
 
 function updateHud() {
   elements.timer.textContent = Math.ceil(time);
   elements.round.textContent = 'ROUND ' + round;
-  elements.opponent.textContent = mode === 'cpu' ? 'CPU' : 'P2';
   fighters.forEach((fighter, i) => {
     for (const [element, value] of [[hud[i].health, fighter.hp], [hud[i].meter, fighter.charge]]) {
       element.style.setProperty('--value', value);
@@ -161,7 +160,7 @@ function togglePause() {
   keys.clear();
   pressed.clear();
   elements.pause.textContent = paused ? 'Resume' : 'Pause';
-  if (paused) showPanel('SKYLINE FOUNDRY', 'PAUSED', 'Press Esc or choose Resume to continue.', 'Resume', false);
+  if (paused) showPanel('UDM RECEPTION', 'PAUSED', 'Press Esc or choose Resume to continue.', 'Resume', false);
   else elements.overlay.hidden = true;
 }
 
@@ -198,8 +197,8 @@ function finishRound() {
 }
 
 function inputFor(fighter, other, dt) {
-  if (fighter.i === 0 || mode === 'local') {
-    const map = bindings[fighter.i];
+  if (mode === 'local' || fighter.i === humanFighter) {
+    const map = bindings[mode === 'local' ? fighter.i : 0];
     return {
       move: Number(keys.has(map.right)) - Number(keys.has(map.left)),
       jump: pressed.has(map.jump), guard: keys.has(map.guard),
@@ -210,7 +209,9 @@ function inputFor(fighter, other, dt) {
   const threat = projectiles.find(p => p.owner === other && (fighter.x - p.x) * p.vx > 0 && Math.abs(p.x - fighter.x) < 163);
   fighter.aiWait -= dt;
   fighter.aiGuard = Math.max(0, fighter.aiGuard - dt);
-  const input = { move: distance > 75 ? fighter.face : 0, jump: false, guard: fighter.aiGuard > 0 };
+  const laptopReady = fighter.move === 'laptop' && fighter.charge >= 40;
+  const stopDistance = laptopReady ? 235 : 75;
+  const input = { move: distance > stopDistance ? fighter.face : 0, jump: false, guard: fighter.aiGuard > 0 };
   if (fighter.aiWait <= 0 && !fighter.attack && !fighter.stun) {
     fighter.aiWait = .19 + Math.random() * .24;
     const roll = Math.random();
@@ -219,7 +220,7 @@ function inputFor(fighter, other, dt) {
       if (!input.jump) fighter.aiGuard = .47;
     } else if (distance < 119 && other.attack && roll < .36) {
       fighter.aiGuard = .28;
-    } else if (distance < 186 && distance > 72 && fighter.charge >= 40 && roll < .50) {
+    } else if (distance < (laptopReady ? 310 : 186) && distance > 72 && fighter.charge >= 40 && roll < .50) {
       input.attack = 'special';
     } else if (distance < 106) {
       input.attack = roll < .49 && distance < 81 ? 'jab' : 'kick';
@@ -439,22 +440,10 @@ function scenery() {
     const drift = clamp((width / 2 - center) / 18, -13, 13);
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(stageArt, -15 + drift, -6, width + 30, height + 13);
-    const furnace = ctx.createRadialGradient(480 + drift, 256, 1, 480 + drift, 256, 145);
-    furnace.addColorStop(0, 'rgba(255,139,47,' + (.08 + Math.sin(effectTime * 9) * .025) + ')');
-    furnace.addColorStop(1, '#ff903000');
-    ctx.globalCompositeOperation = 'screen';
-    rect(furnace, 300, 100, 370, 300);
-    ctx.globalCompositeOperation = 'source-over';
-    for (let i = 0; i < 72; i++) {
-      const x = (i * 223 + effectTime * -54 % width + width) % width;
-      const y = (i * 43 + effectTime * (330 + i % 8 * 24)) % height;
-      line(i % 4 ? '#a8d7e329' : '#b8d9eb54', 1, [[x, y], [x - 3, y + 12 + i % 7]]);
-    }
-    for (let i = 0; i < 18; i++) {
-      const x = 428 + (i * 17) % 109 + Math.sin(effectTime + i) * 25;
-      const y = 285 - (i * 29 + effectTime * 58) % 148;
-      rect(i % 3 ? '#e199487f' : '#ffd499ac', x + drift, y, 2, 2);
-    }
+    const shade = ctx.createLinearGradient(0, 0, 0, 105);
+    shade.addColorStop(0, '#09111a75');
+    shade.addColorStop(1, '#09111a00');
+    rect(shade, 0, 0, width, 105);
     return;
   }
   const sky = ctx.createLinearGradient(0, 0, 0, floor);
@@ -491,18 +480,29 @@ function scenery() {
   }
 }
 
-// Ground and hip anchors for each frame, expressed in source-cell pixels.
-const brigetteAnchors = {
-  movement: [[262, 493], [262, 493], [256, 488], [266, 495], [266, 465], [257, 484]],
-  combat: [[263, 488], [241, 488], [216, 485], [187, 490]],
-  reactions: [[281, 496], [264, 496], [233, 495], [266, 494], [252, 493], [229, 494]],
-  laptop: [[257, 492], [235, 492], [224, 492], [220, 499], [233, 495], [233, 498]],
+// Ground and hip anchors for each sprite cell, in pixels on a 512-pixel grid.
+const fighterAnchors = [
+  {
+    movement: [[262, 493], [262, 493], [256, 488], [266, 495], [266, 465], [257, 484]],
+    combat: [[263, 488], [241, 488], [216, 485], [187, 490]],
+    reactions: [[281, 496], [264, 496], [233, 495], [266, 494], [252, 493], [229, 494]],
+    laptop: [[257, 492], [235, 492], [224, 492], [220, 499], [233, 495], [233, 498]],
+  },
+  {
+    movement: [[276, 480], [267, 480], [258, 479], [272, 489], [255, 452], [257, 491]],
+    combat: [[265, 473], [243, 473], [222, 472], [204, 475], [233, 476], [248, 476]],
+    reactions: [[272, 488], [263, 488], [249, 488], [267, 493], [249, 496], [237, 496]],
+    rush: [[258, 487], [245, 487], [286, 486], [282, 489], [253, 488], [249, 491]],
+  },
+];
+
+const specialTimings = {
+  laptop: [.052, .15, attacks.laptop.active, .34, .46],
+  rush: [.045, .09, attacks.rush.active, .33, .44],
 };
 
-function brigettePose(fighter) {
-  if (!fighter.hp) {
-    return ['reactions', fighter.y < 0 || countdown > roundEndDuration - .18 ? 2 : 3];
-  }
+function fighterPose(fighter) {
+  if (!fighter.hp) return ['reactions', fighter.y < 0 || countdown > roundEndDuration - .18 ? 2 : 3];
   if (roundWinner === fighter && fighter.y === 0 && countdown < roundEndDuration - .38) {
     return ['reactions', countdown < roundEndDuration - .85 ? 5 : 4];
   }
@@ -510,14 +510,16 @@ function brigettePose(fighter) {
   if (fighter.guard) return ['reactions', 0];
   if (fighter.attack) {
     const { name, age, move } = fighter.attack;
-    if (name === 'laptop') {
-      const frame = [.052, .15, move.active, .34, .46].findIndex(end => age < end);
-      return ['laptop', frame === -1 ? 5 : frame];
+    if (specialTimings[name]) {
+      const frame = specialTimings[name].findIndex(end => age < end);
+      return [name, frame === -1 ? 5 : frame];
     }
     const start = name === 'kick' ? 2 : 0;
+    const hasRecoveryFrames = fighterAnchors[fighter.i].combat.length >= 6;
     if (age < move.active - .015) return ['combat', start];
     if (age < move.active + .10) return ['combat', start + 1];
-    if (age < move.end - .06) return ['combat', start];
+    if (age < move.end - .06) return ['combat', hasRecoveryFrames && name === 'kick' ? 4 : start];
+    if (hasRecoveryFrames && fighter.y === 0) return ['combat', 5];
   }
   if (fighter.y < 0) return ['movement', fighter.vy < 20 ? 4 : 5];
   if (Math.abs(fighter.vx) > 20) {
@@ -527,83 +529,52 @@ function brigettePose(fighter) {
   return ['movement', Math.floor(effectTime * 3) % 2];
 }
 
-function drawBrigette(fighter, bob) {
-  const [name, index] = brigettePose(fighter);
-  const atlas = brigetteArt[name];
+function drawFighter(fighter) {
+  const { x, y, face, hp, flash, walk } = fighter;
+  const [name, index] = fighterPose(fighter);
+  const atlas = fighterSprites[fighter.i][name];
   if (!available(atlas)) return;
   const cellWidth = Math.floor(atlas.naturalWidth / 3);
   const cellHeight = Math.floor(atlas.naturalHeight / 2);
-  const [ax, ay] = brigetteAnchors[name][index];
+  const [anchorX, anchorY] = fighterAnchors[fighter.i][name][index];
   const scale = 156 / cellHeight;
-  const breathing = name === 'movement' && index <= 1 ? Math.sin(effectTime * 7) * 1.25 : 0;
-  ctx.translate(Math.round(fighter.x), Math.round(floor + fighter.y + bob + breathing));
-  ctx.scale(fighter.face, 1);
-  ctx.imageSmoothingEnabled = true;
-  if (fighter.flash > .08 && fighter.hp) ctx.filter = 'brightness(1.25)';
-  ctx.drawImage(atlas, index % 3 * cellWidth, Math.floor(index / 3) * cellHeight,
-    cellWidth, cellHeight, -ax / 512 * cellWidth * scale, -ay / 512 * cellHeight * scale,
-    cellWidth * scale, cellHeight * scale);
-}
-
-function drawFighter(fighter) {
-  const { x, y, face, attack, guard, hp, flash, walk, vx } = fighter;
-  const movement = !attack && !guard && Math.abs(vx) > 25;
-  const breath = Math.sin(effectTime * 6 + fighter.i) * 1.45;
-  const bob = y === 0 && movement ? -Math.abs(Math.sin(walk * 1.8)) * 4 : 0;
+  const frameWidth = cellWidth * scale;
+  const frameHeight = cellHeight * scale;
+  const source = [index % 3 * cellWidth, Math.floor(index / 3) * cellHeight, cellWidth, cellHeight];
+  const drawX = -anchorX / 512 * frameWidth;
+  const drawY = -anchorY / 512 * frameHeight;
+  let bounce = 0;
+  if (name === 'movement' && index <= 1) bounce = Math.sin(effectTime * 7) * 1.25;
+  else if (name === 'movement' && index <= 3) bounce = -Math.abs(Math.sin(walk * 1.8)) * 3;
   const fade = 1 - Math.min(.75, -y / 150);
-  ctx.save();
-  ctx.fillStyle = 'rgba(6,9,12,' + (fade * .75) + ')';
-  ctx.beginPath();
-  ctx.ellipse(x, floor + 5, 38 + y / 10, 8, 0, 0, Math.PI * 2);
-  ctx.fill();
-  if (fighter.i === 0) {
-    drawBrigette(fighter, bob);
-    ctx.restore();
-    return;
-  }
-  if (!available(fighterArt)) {
-    ctx.restore();
-    return;
-  }
-  ctx.translate(Math.round(x), Math.round(floor + y + bob));
-  ctx.scale(face, 1);
 
-  let atlas = fighterArt;
-  let pose = guard ? 3 : 0;
-  let lean = movement ? Math.sign(vx) * face * .045 : 0;
-  if (available(motionArt) && (!hp || (!attack && !guard && (flash > .06 || y < 0 || movement)))) {
-    atlas = motionArt;
-    if (!hp || flash > .06) pose = 3;
-    else if (y < 0) pose = 2;
-    else pose = Math.floor(walk * 1.28) % 2;
-  }
-  if (attack) {
-    const { name, move, age } = attack;
-    const active = age >= move.active - .022 && age < move.active + (name === 'rush' ? .21 : .10);
-    if (active) {
-      pose = name === 'kick' ? 2 : 1;
-      lean = name === 'rush' ? .15 : .035;
-    } else if (age < move.active) {
-      lean = -.05;
-    }
-  }
-  if (!hp) {
-    ctx.translate(9, -12);
-    lean = -1.33;
-  }
-  ctx.rotate(lean);
-  const anchor = (atlas === motionArt ? [195, 226, 212, 211] : [202, 218, 162, 218])[pose];
-  const sheetWidth = atlas.naturalWidth / 4;
-  const sheetHeight = atlas.naturalHeight / 2;
-  const scale = .355;
-  const dy = hp && !attack && !guard && y === 0 ? breath : 0;
+  ctx.save();
+  ctx.translate(x, floor + 4);
+  ctx.scale(39 + y / 10, 9);
+  const shadow = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+  shadow.addColorStop(0, 'rgba(10,8,7,' + (fade * .58) + ')');
+  shadow.addColorStop(1, '#0a080700');
+  rect(shadow, -1, -1, 2, 2);
+  ctx.restore();
+
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(floor + y + bounce));
+  ctx.scale(face, 1);
   ctx.imageSmoothingEnabled = true;
-  if (flash > .08) ctx.filter = 'brightness(1.5) saturate(.8)';
-  ctx.drawImage(atlas, Math.floor(pose * sheetWidth), Math.floor(fighter.i * sheetHeight),
-    Math.floor(sheetWidth), Math.floor(sheetHeight), -anchor * scale,
-    -sheetHeight * scale + 5 + dy, sheetWidth * scale, sheetHeight * scale);
+  if (name === 'rush' && (index === 2 || index === 3) && Math.abs(fighter.vx) > 500) {
+    ctx.save();
+    ctx.filter = 'brightness(1.6) saturate(1.8)';
+    ctx.globalAlpha = .10;
+    ctx.drawImage(atlas, ...source, drawX - 46, drawY, frameWidth, frameHeight);
+    ctx.globalAlpha = .23;
+    ctx.drawImage(atlas, ...source, drawX - 24, drawY, frameWidth, frameHeight);
+    ctx.restore();
+  }
+  if (flash > .08 && hp) ctx.filter = 'brightness(1.25)';
+  ctx.drawImage(atlas, ...source, drawX, drawY, frameWidth, frameHeight);
   ctx.restore();
 }
+
 function burst(x, y, color, count, type) {
   for (let i = 0; i < count; i++) {
     const angle = Math.random() * Math.PI * 2;
@@ -679,25 +650,36 @@ function render() {
 }
 
 const controlLabels = [
-  [['A', 'D', 'Move'], ['W', 'Jump'], ['S', 'Block'], ['F', 'Jab'], ['G', 'Kick'], ['H', roster[0].special]],
-  [['←', '→', 'Move'], ['↑', 'Jump'], ['↓', 'Block'], ['J', 'Jab'], ['K', 'Kick'], ['L', roster[1].special]],
+  [['A', 'D', 'Move'], ['W', 'Jump'], ['S', 'Block'], ['F', 'Jab'], ['G', 'Kick'], ['H', 'Special']],
+  [['←', '→', 'Move'], ['↑', 'Jump'], ['↓', 'Block'], ['J', 'Jab'], ['K', 'Kick'], ['L', 'Special']],
 ];
 const keyIcons = { '←': 'arrow_left', '→': 'arrow_right', '↑': 'arrow_up', '↓': 'arrow_down' };
-elements.controls.innerHTML = controlLabels.map((groups, i) => {
-  const labels = groups.map(group => {
-    const name = group.at(-1);
-    const icons = group.slice(0, -1).map(key => {
-      const file = keyIcons[key] || key.toLowerCase();
-      return '<kbd><img src="assets/key_' + file + '.png" alt="' + key + '" data-key="' + key + '"></kbd>';
+
+function updatePlayers() {
+  const local = mode === 'local';
+  elements['player-role'].textContent = local || humanFighter === 0 ? 'P1' : 'CPU';
+  elements.opponent.textContent = local ? 'P2' : humanFighter === 1 ? 'P1' : 'CPU';
+  elements['character-select'].hidden = local;
+  document.querySelector('#touch').hidden = local;
+  const playerControls = local ? [[0, 0], [1, 1]] : [[humanFighter, 0]];
+  elements.controls.innerHTML = playerControls.map(([fighter, layout]) => {
+    const character = roster[fighter];
+    const labels = controlLabels[layout].map(group => {
+      const action = group.at(-1);
+      const name = action === 'Special' ? character.special : action;
+      const icons = group.slice(0, -1).map(key => {
+        const file = keyIcons[key] || key.toLowerCase();
+        return '<kbd><img src="assets/key_' + file + '.png" alt="' + key + '" data-key="' + key + '"></kbd>';
+      }).join('');
+      return '<span>' + icons + ' ' + name + '</span>';
     }).join('');
-    return '<span>' + icons + ' ' + name + '</span>';
+    return '<div class="control-row ' + character.name.toLowerCase() + '"><strong>' + character.name + '</strong>' + labels + '</div>';
   }).join('');
-  return '<div class="control-row ' + (i ? 'volt' : 'brigette') + '"><strong>P' + (i + 1) + '</strong>' + labels + '</div>';
-}).join('');
-for (const icon of elements.controls.querySelectorAll('img')) {
-  function fallback() { icon.replaceWith(icon.dataset.key); }
-  if (icon.complete && !icon.naturalWidth) fallback();
-  else icon.addEventListener('error', fallback, { once: true });
+  for (const icon of elements.controls.querySelectorAll('img')) {
+    function fallback() { icon.replaceWith(icon.dataset.key); }
+    if (icon.complete && !icon.naturalWidth) fallback();
+    else icon.addEventListener('error', fallback, { once: true });
+  }
 }
 
 elements.start.addEventListener('click', () => {
@@ -716,10 +698,21 @@ elements.sound.addEventListener('click', () => {
 for (const button of elements.modes.querySelectorAll('button')) {
   button.addEventListener('click', () => {
     mode = button.dataset.mode;
-    document.querySelector('#touch').hidden = mode === 'local';
+    updatePlayers();
     for (const option of elements.modes.querySelectorAll('button')) option.setAttribute('aria-pressed', option === button);
     play('ui');
     updateHud();
+  });
+}
+
+for (const button of elements['character-select'].querySelectorAll('button')) {
+  button.addEventListener('click', () => {
+    humanFighter = Number(button.dataset.fighter);
+    for (const option of elements['character-select'].querySelectorAll('button')) {
+      option.setAttribute('aria-pressed', option === button);
+    }
+    play('ui');
+    updatePlayers();
   });
 }
 
@@ -766,5 +759,6 @@ function frame(now) {
   updateHud();
   requestAnimationFrame(frame);
 }
+updatePlayers();
 updateHud();
 requestAnimationFrame(frame);

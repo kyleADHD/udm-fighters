@@ -17,32 +17,36 @@
         <button id="pause" disabled>Pause</button>
       </nav>
     </header>
-    <section class="arena" aria-label="Skyline Foundry fighting arena">
+    <section class="arena" aria-label="UDM reception fighting arena">
       <canvas id="stage" width="1440" height="675" aria-label="Arcade fighting game"></canvas>
       <div class="hud">
         <div class="combatant brigette">
-          <div class="identity"><strong title="Head of IT">BRIGETTE</strong><span>P1</span></div>
+          <div class="identity"><strong title="Head of IT">BRIGETTE</strong><span id="player-role">P1</span></div>
           <div class="health" id="health0" role="meter" aria-label="Brigette health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i></i></div>
           <div class="meter" id="meter0" role="meter" aria-label="Brigette special charge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><i></i></div>
           <div class="wins" id="wins0" aria-label="Brigette round wins"></div>
         </div>
         <div class="clock"><b id="timer">60</b><span id="round">ROUND 1</span></div>
-        <div class="combatant volt">
-          <div class="identity"><strong>VOLT</strong><span id="opponent">CPU</span></div>
-          <div class="health" id="health1" role="meter" aria-label="Volt health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i></i></div>
-          <div class="meter" id="meter1" role="meter" aria-label="Volt special charge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><i></i></div>
-          <div class="wins" id="wins1" aria-label="Volt round wins"></div>
+        <div class="combatant tyron">
+          <div class="identity"><strong title="IT Developer Manager">TYRON</strong><span id="opponent">CPU</span></div>
+          <div class="health" id="health1" role="meter" aria-label="Tyron health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i></i></div>
+          <div class="meter" id="meter1" role="meter" aria-label="Tyron special charge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><i></i></div>
+          <div class="wins" id="wins1" aria-label="Tyron round wins"></div>
         </div>
       </div>
       <div class="message" id="message" role="status" hidden></div>
       <div class="overlay" id="overlay">
         <div class="panel">
-          <span class="eyebrow" id="panel-label">SKYLINE FOUNDRY</span>
+          <span class="eyebrow" id="panel-label">UDM RECEPTION</span>
           <h2 id="panel-title">NEON <em>CLASH</em></h2>
           <p id="panel-body">Win two rounds to take the match.</p>
           <div class="modes" id="modes" aria-label="Opponent">
             <button data-mode="cpu" aria-pressed="true">Vs CPU</button>
             <button data-mode="local" aria-pressed="false">Local 2P</button>
+          </div>
+          <div class="character-select" id="character-select" role="group" aria-label="Your fighter">
+            <button data-fighter="0" aria-pressed="true">Brigette</button>
+            <button data-fighter="1" aria-pressed="false">Tyron</button>
           </div>
           <button class="primary" id="start">Start match</button>
         </div>
