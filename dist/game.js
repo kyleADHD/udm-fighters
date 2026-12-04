@@ -21,6 +21,7 @@ const roster = [
   { name: 'Brigette', color: '#b7b9ff', special: 'Laptop Toss', move: 'laptop' },
   { name: 'Tyron', color: '#ff8b7d', special: 'Hotfix Dash', move: 'rush' },
   { name: 'Samantha', color: '#f3a9d5', special: 'Donut Volley', move: 'donuts' },
+  { name: 'Kyle', color: '#ade28b', special: 'Monster Barrage', move: 'cans' },
 ];
 const attacks = {
   jab: { end: .30, active: .09, range: 83, damage: 8, push: 125, stun: .20, gain: 10 },
@@ -28,14 +29,23 @@ const attacks = {
   laptop: { end: .60, active: .24, projectile: true, cost: 40, damage: 20, push: 220, stun: .31, gain: 0 },
   rush: { end: .52, active: .13, window: .18, range: 92, cost: 40, damage: 23, push: 270, stun: .35, gain: 0 },
   donuts: { end: .65, active: .27, projectile: true, cost: 40, damage: 4, chip: 1, push: 108, stun: .16, gain: 0 },
+  cans: { end: .59, active: .22, projectile: true, cost: 40, damage: 7, chip: 1, push: 145, stun: .19, gain: 0 },
+};
+// Each trajectory defines the launch distance, height, horizontal speed, and vertical velocity.
+const projectilePatterns = {
+  laptop: { gravity: 320, paths: [[72, 109, 540, -64]] },
+  donuts: { gravity: 110, paths: [-2, -1, 0, 1, 2].map(offset => [
+    72 - Math.abs(offset) * 6, 104 - offset * 11, 540 - Math.abs(offset) * 42, offset * 35 - 10,
+  ]) },
+  cans: { gravity: 190, paths: [[69, 121, 660, -34], [52, 103, 626, -4], [40, 85, 595, 21]] },
 };
 const backgrounds = ['bg', 'far-buildings', 'buildings', 'foreground'].map(name => sprite(name + '.png'));
 const spark = sprite('spark.png');
 const dust = sprite('dust.png');
 const slashes = [];
 const stageArt = sprite('udm-reception.png');
-const fighterSprites = roster.map(({ name, move }) => Object.fromEntries(
-  ['movement', 'combat', 'reactions', move].map(sheet => [sheet, sprite(name.toLowerCase() + '-' + sheet + '.png')])
+const fighterSprites = roster.map(({ move }) => Object.fromEntries(
+  ['movement', 'combat', 'reactions', move].map(sheet => [sheet, new Image()])
 ));
 
 function sprite(filename) {
@@ -57,7 +67,7 @@ const hud = [...document.querySelectorAll('.hud .combatant')].map((card, i) => (
 
 const clips = {
   ui: 'ui.ogg', jab: 'jab.ogg', kick: 'kick.ogg', guard: 'guard.ogg',
-  laptop: 'laptop.ogg', donuts: 'donuts.ogg', rush: 'arc.ogg', fight: 'fight.ogg', ko: 'ko.ogg', round1: 'round1.ogg', round2: 'round2.ogg', round3: 'round3.ogg',
+  laptop: 'laptop.ogg', donuts: 'donuts.ogg', cans: 'cans.ogg', rush: 'arc.ogg', fight: 'fight.ogg', ko: 'ko.ogg', round1: 'round1.ogg', round2: 'round2.ogg', round3: 'round3.ogg',
 };
 let sound = true;
 const audio = Object.fromEntries(Object.entries(clips).map(([name, file]) => {
@@ -342,16 +352,13 @@ function advanceVertical(fighter, dt) {
 
 function launchProjectiles(fighter, action) {
   const { name, move } = action;
-  const toss = name === 'donuts';
-  const spread = toss ? [-2, -1, 0, 1, 2] : [0];
+  const { paths, gravity } = projectilePatterns[name];
   play(name);
-  spread.forEach((offset, variant) => {
+  paths.forEach(([distance, height, speed, vy], variant) => {
     projectiles.push({
-      owner: fighter, kind: name, move, volley: action, variant, age: 0,
-      x: fighter.x + fighter.face * (72 - Math.abs(offset) * 6),
-      y: floor + fighter.y - (toss ? 104 : 109) + offset * 11,
-      vx: fighter.face * (540 - Math.abs(offset) * 42),
-      vy: toss ? offset * 35 - 10 : -64,
+      owner: fighter, kind: name, move, volley: paths.length > 1 ? action : null, variant, age: 0, gravity,
+      x: fighter.x + fighter.face * distance, y: floor + fighter.y - height,
+      vx: fighter.face * speed, vy,
     });
   });
 }
@@ -406,7 +413,7 @@ function advanceCombat(dt) {
     p.age += dt;
     p.x += p.vx * dt;
     p.y += p.vy * dt;
-    p.vy += (p.kind === 'donuts' ? 110 : 320) * dt;
+    p.vy += p.gravity * dt;
     if (p.y >= floor - 10) {
       burst(p.x, floor - 5, '#a4a7bd', 6, 'dust');
       return false;
@@ -415,7 +422,7 @@ function advanceCombat(dt) {
     const feet = floor + target.y;
     if (Math.abs(target.x - p.x) < 34 && p.y >= feet - 136 && p.y <= feet - 24) {
       const hit = [p.owner, target, p.move, Math.sign(p.vx)];
-      if (p.kind === 'donuts') {
+      if (p.volley) {
         const volley = volleyHits.get(p.volley);
         if (volley) volley[4]++;
         else volleyHits.set(p.volley, [...hit, 1]);
@@ -602,36 +609,70 @@ const fighterAnchors = [
   },
   {
     movement: [
-      [262,504,[158,31],[357,50]],
-      [252,504,[148,30],[348,49]],
-      [247,503,[165,29],[342,19]],
-      [270,504,[358,49]],
-      [261,458],
-      [258,503,[169,38],[307,43]],
+      [278,499,[204,30],[350,47]],
+      [237,499,[165,32],[307,47]],
+      [235,499,[90,27],[305,20]],
+      [270,499,[177,29],[399,49]],
+      [251,468],
+      [243,503,[146,29],[255,18]],
     ],
     combat: [
-      [259,500,[129,31],[372,47]],
-      [249,499,[113,31],[355,46]],
-      [195,499,[185,34]],
-      [181,503,[175,38]],
-      [216,503,[216,34]],
-      [248,503,[121,32],[359,49]],
+      [262,500,[162,34],[351,48]],
+      [243,500,[133,35],[321,48]],
+      [199,500,[177,41]],
+      [179,500,[183,41]],
+      [211,500,[198,42]],
+      [229,500,[118,33],[308,48]],
     ],
     reactions: [
-      [258,503,[149,29],[353,49]],
-      [253,503,[147,29],[311,18],[365,30]],
-      [263,503,[140,29],[333,18],[384,28]],
-      [248,503,[242,137]],
-      [251,504,[160,30],[340,48]],
-      [251,504,[156,29],[340,48]],
+      [281,496,[195,33],[372,46]],
+      [258,496,[158,34],[339,47]],
+      [244,496,[134,28],[340,28]],
+      [257,497,[140,20],[235,73],[379,45]],
+      [249,498,[173,34],[324,46]],
+      [222,498,[130,33],[285,46]],
     ],
     donuts: [
-      [259,504,[168,30],[337,44]],
-      [259,504,[168,29],[338,43]],
-      [259,505,[168,29],[338,43]],
-      [259,505,[167,30],[337,43]],
-      [259,505,[168,29],[338,43]],
-      [259,505,[168,29],[338,43]],
+      [267,502,[193,32],[345,47]],
+      [239,502,[162,31],[314,47]],
+      [214,502,[133,31],[289,47]],
+      [254,504,[169,31],[341,47]],
+      [238,504,[144,32],[314,47]],
+      [227,503,[147,32],[300,47]],
+    ],
+  },
+  {
+    movement: [
+      [254,492,[188,27],[329,45]],
+      [236,492,[162,30],[309,46]],
+      [245,493,[130,25],[332,20]],
+      [269,489,[157,13],[359,47]],
+      [233,460],
+      [246,485,[207,17]],
+    ],
+    combat: [
+      [246,481,[164,25],[323,44]],
+      [242,481,[136,25],[312,46]],
+      [224,480,[216,40]],
+      [187,487,[170,35]],
+      [233,486,[234,42]],
+      [233,487,[145,26],[307,44]],
+    ],
+    reactions: [
+      [241,495,[143,30],[368,18]],
+      [247,495,[154,32],[350,13]],
+      [254,490,[167,25],[376,23]],
+      [265,496,[247,5],[287,18]],
+      [250,497,[193,25],[323,40]],
+      [239,499,[183,25],[295,40]],
+    ],
+    cans: [
+      [272,491,[193,28],[346,46]],
+      [247,491,[164,30],[320,46]],
+      [230,490,[137,31],[294,46]],
+      [244,490,[154,30],[325,47]],
+      [233,490,[135,34],[316,51]],
+      [226,490,[134,30],[288,47]],
     ],
   },
 ];
@@ -640,6 +681,7 @@ const specialTimings = {
   laptop: [.052, .15, attacks.laptop.active, .34, .46],
   rush: [.045, .09, attacks.rush.active, .33, .44],
   donuts: [.055, .16, attacks.donuts.active, .43, .54],
+  cans: [.05, .14, attacks.cans.active, .37, .48],
 };
 
 function fighterPose(fighter) {
@@ -799,6 +841,36 @@ function drawDonut(p) {
   ctx.restore();
 }
 
+function drawCan(p) {
+  const direction = Math.sign(p.vx);
+  ctx.save();
+  ctx.translate(p.x, stageY(p.y));
+  ctx.rotate(direction * (p.age * (11 - p.variant * 2) + .65 * (p.variant - 1)));
+  const metal = ctx.createLinearGradient(-10, 0, 10, 0);
+  metal.addColorStop(0, '#070a07');
+  metal.addColorStop(.28, '#374332');
+  metal.addColorStop(.55, '#101710');
+  metal.addColorStop(1, '#050805');
+  ctx.fillStyle = metal;
+  ctx.beginPath();
+  ctx.roundRect(-10, -18, 20, 36, 3);
+  ctx.fill();
+  ctx.fillStyle = '#9caaa5';
+  ctx.beginPath();
+  ctx.ellipse(0, -17, 8.9, 2.6, 0, 0, Math.PI * 2);
+  ctx.fill();
+  line('#c6d0ca', 1.3, [[-8, 16], [8, 16]]);
+  line('#49534d', 1.2, [[-2, -17], [1, -17]]);
+  for (const x of [-4, 0, 4]) {
+    polygon('#a1f43d', [[x - 3, -7], [x + 1, -9], [x - .6, -3], [x + 1, -4], [x - 1, 6], [x - 2, 1], [x - 2, -2]]);
+  }
+  ctx.fillStyle = '#e9eeea';
+  ctx.font = 'bold 3.4px system-ui';
+  ctx.textAlign = 'center';
+  ctx.fillText('MONSTER', 0, 11, 16);
+  ctx.restore();
+}
+
 function render() {
   ctx.save();
   if (shake > 0) ctx.translate(Math.sin(effectTime * 180) * shake, Math.cos(effectTime * 153) * shake * .3);
@@ -810,6 +882,7 @@ function render() {
   for (const fighter of fighters) drawFighter(fighter);
   for (const p of projectiles) {
     if (p.kind === 'donuts') drawDonut(p);
+    else if (p.kind === 'cans') drawCan(p);
     else drawLaptop(p);
   }
   for (const hit of slashes) {
@@ -855,6 +928,26 @@ const controlLabels = [
 ];
 const keyIcons = { '←': 'arrow_left', '→': 'arrow_right', '↑': 'arrow_up', '↓': 'arrow_down' };
 
+function updateMatchReadiness() {
+  const assets = matchup.flatMap(i => Object.values(fighterSprites[i]));
+  const ready = assets.every(available);
+  const failed = assets.some(asset => asset.src && asset.complete && !asset.naturalWidth);
+  elements.start.disabled = !ready;
+  elements.start.textContent = ready ? 'Start match' : failed ? 'Fighter art unavailable' : 'Loading fighters…';
+}
+
+function requestFighterArt() {
+  for (const i of matchup) {
+    for (const [sheet, asset] of Object.entries(fighterSprites[i])) {
+      if (asset.hasAttribute('src')) continue;
+      asset.addEventListener('load', updateMatchReadiness, { once: true });
+      asset.addEventListener('error', updateMatchReadiness, { once: true });
+      asset.src = 'assets/' + roster[i].name.toLowerCase() + '-' + sheet + '.png';
+    }
+  }
+  updateMatchReadiness();
+}
+
 function updatePlayers() {
   const local = mode === 'local';
   const roles = ['P1', local ? 'P2' : 'CPU'];
@@ -881,6 +974,7 @@ function updatePlayers() {
     assignment.hidden = !assignment.textContent;
   }
   document.querySelector('#touch').hidden = local;
+  if (state === 'select') requestFighterArt();
   const playerControls = local ? matchup.entries() : [[0, matchup[0]]];
   elements.controls.innerHTML = [...playerControls].map(([layout, fighter]) => {
     const character = roster[fighter];

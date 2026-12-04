@@ -2,7 +2,7 @@
 
 Open dist/index.html in Chrome or Edge. Choose a fighter, pick Vs CPU or Local 2P, then start the match. Each player has a dedicated set of keyboard controls shown below the arena. A special costs 40 charge. Charge recovers slowly over time and builds faster through combat. Win two rounds to take the match. Escape pauses play.
 
-The prototype uses plain JavaScript, CSS and Canvas. The roster and move timings live near the top of dist/game.js. Choose Brigette, Tyron, or Samantha and set both roster slots on the fighter select screen. Player 1 starts on the left. The right side is either the CPU or Player 2. Specials cost 40 charge and require you to be on the ground. Brigette throws a spinning laptop that can be blocked or jumped. Tyron closes the gap with Hotfix Dash, a rushing palm strike. Samantha launches five spinning donuts at once with Donut Volley. In CPU mode the special key is H for any fighter. In Local 2P it is H for Player 1 and L for Player 2. Pose timing and ground anchors are in fighterPose and fighterAnchors in dist/game.js. On touchscreens, play the CPU with the on-screen controls. After landing a jab you can cancel into a kick or special, and after landing a kick you can cancel into a special. The browser version loads all art and sound from dist/assets.
+The prototype uses plain JavaScript, CSS and Canvas. The roster and move timings live near the top of dist/game.js. Choose Brigette, Tyron, Samantha, or Kyle and set both roster slots on the fighter select screen. Player 1 starts on the left. The right side is either the CPU or Player 2. Specials cost 40 charge and require you to be on the ground. Brigette throws a spinning laptop that can be blocked or jumped. Tyron closes the gap with Hotfix Dash, a rushing palm strike. Samantha launches five spinning donuts at once with Donut Volley. Kyle launches three spinning cans with Monster Barrage. In CPU mode the special key is H for any fighter. In Local 2P it is H for Player 1 and L for Player 2. Pose timing and ground anchors are in fighterPose and fighterAnchors in dist/game.js. On touchscreens, play the CPU with the on-screen controls. After landing a jab you can cancel into a kick or special, and after landing a kick you can cancel into a special. The browser version loads all art and sound from dist/assets.
 
 ## Asset shortlist
 
@@ -11,7 +11,7 @@ The prototype uses plain JavaScript, CSS and Canvas. The roster and move timings
 | Fallback stage | [Industrial Parallax Background by Ansimuz](https://opengameart.org/content/industrial-parallax-background). Four seamless skyline layers leave a clear strip for the fight. The platform is drawn in Canvas to align with the collision floor. | CC0 |
 | Alternate arenas | [YPalmer's Dojo Stage](https://ypalmer.itch.io/dojo-stage-game-asset) is hand-drawn for a fighting game and comes as three layers or one flattened image. [Warped Sci-Fi Lab by Ansimuz](https://opengameart.org/content/warped-sci-fi-lab) offers a seamless indoor alternative. | CC0 |
 | Stage building blocks | [Background Elements](https://kenney.nl/assets/background-elements) supplies modular silhouettes. [Pixel Platformer](https://kenney.nl/assets/pixel-platformer) gives a pixel-scale tile base, and [Platformer Pack Medieval](https://kenney.nl/assets/platformer-pack-medieval) supplies castle shapes for a different stage direction. | CC0 |
-| Effects used in this build | [Particle Pack](https://kenney.nl/assets/particle-pack) for hit flashes and [Smoke Particles](https://kenney.nl/assets/smoke-particles) for landing dust. Laptop Toss, Hotfix Dash, and Donut Volley are rendered in Canvas. | CC0 |
+| Effects used in this build | [Particle Pack](https://kenney.nl/assets/particle-pack) for hit flashes and [Smoke Particles](https://kenney.nl/assets/smoke-particles) for landing dust. Laptop Toss, Hotfix Dash, Donut Volley, and Monster Barrage are rendered in Canvas. | CC0 |
 | Animated effects alternative | [Pimen's Battle VFX Hit Spark](https://pimen.itch.io/battle-vfx-hit-spark) offers one sample animation and a larger paid set. Its spritesheets and editable Aseprite sources fit a sprite-based art pipeline. | Custom terms permit commercial use and modification and prohibit standalone redistribution |
 | Interface and controls used in this build | [UI Pack – Sci-Fi](https://kenney.nl/assets/ui-pack-sci-fi) supplies the timer frame. [Input Prompts](https://kenney.nl/assets/input-prompts) supplies keyboard icons. [Input Prompts Pixel](https://kenney.nl/assets/input-prompts-pixel) is a pixel-art alternative. | CC0 |
 | Audio used in this build | [Impact Sounds](https://kenney.nl/assets/impact-sounds) provides separate punch, kick, block and K.O. bell clips. [UI Audio](https://kenney.nl/assets/ui-audio) handles menu feedback. [Voiceover Pack (Fighter)](https://kenney.nl/assets/voiceover-pack-fighter) supplies round calls and Fight. [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) provides the Hotfix Dash cue. Laptop Toss uses UI Audio and Impact Sounds. | CC0 |
@@ -181,5 +181,84 @@ Create one 2D fighting game sprite sheet based exactly on the supplied revised S
 <summary>Donuts prompt</summary>
 
 Create one 2D fighting game sprite sheet based exactly on the supplied revised Samantha 3D-style portrait. Preserve her face, dark shoulder-length hair, silver hoops, ivory lace top, plum utility vest, wide-leg plum trousers and lace-up boots. Match her updated fuller midsection, rounded relaxed waist, broad hips and full upper arms in every pose. Keep natural adult height and her consistent build, including in action poses. Use the same sculpted stylized 3D game art. Wide 1536x1024 landscape canvas with EXACTLY three equally wide columns by two equally tall rows. Six distinct full-body poses, each wholly within its cell with clear gutters and head-to-boot framing, facing screen right in a fixed three-quarter side camera. Planted soles at a consistent baseline. Real alpha transparency around each silhouette including between limbs. No cast shadow, backdrop, ground plane, effects, text, or grid markings. Six phases of a whimsical magical pastry volley. The donuts are rendered by the game, so draw no donuts or effects here. Top left neutral guard. Top middle starts reaching both hands toward her waist. Top right winds up with cupped hands pulled back by her torso. Bottom left release with both open palms pushed toward screen right at chest height. Bottom middle hands begin to lower in the follow through. Bottom right returns to grounded guard.
+
+</details>
+
+### Kyle and Samantha roster update
+
+The revised [Samantha portrait](art/samantha-it-tester.png) and linked Samantha sheets use her updated build. Kyle joins as Senior Developer. His [portrait](art/kyle-senior-developer.png) and four transparent sprite atlases were made with built-in ImageGen.
+
+- [Kyle movement](dist/assets/kyle-movement.png) covers idle, walking, and jumping.
+- [Kyle combat](dist/assets/kyle-combat.png) covers jab, kick, and recovery.
+- [Kyle reactions](dist/assets/kyle-reactions.png) covers guard, hit reactions, K.O., and victory.
+- [Monster Barrage](dist/assets/kyle-cans.png) covers windup, release, and recovery. The game draws all three cans in flight.
+
+<details>
+<summary>Samantha portrait revision prompt</summary>
+
+Edit image 1, the existing full-body Samantha arcade fighter. Use image 2 for her face only. This is a deliberate, substantial plus-size silhouette revision: broaden the torso and midsection clearly, with a softly rounded, prominent abdomen, a much less tapered waist, and proportionally fuller hips, upper arms, and thighs. Keep her original height and head size. The ivory lace-sleeved top hangs naturally over the waist and the plum utility vest hangs open without a cinched waist or tight belt. Preserve her recognizable face, warm confident smile, dark side-parted bob, hoops, plum trousers and black lace-up boots. Keep her strong and agile on her feet in a neutral three-quarter ready pose. The result should be visibly broader than the reference at thumbnail scale. Preserve the polished stylized 3D arcade rendering and realistic adult proportions. One complete character with clear alpha directly around the hair, clothes and boots. No scenery, floor, text, effects or cast shadow.
+
+</details>
+
+<details>
+<summary>Samantha movement prompt</summary>
+
+Produce a game sprite atlas based on this exact revised Samantha. Match cheeks, smile, bob, hoop earrings, long ivory lace-sleeved top that hangs over the waist, open plum vest, plum trousers and black boots. It is critical that her notably full, rounded midsection, broad hips, full arms and legs match the reference throughout. Leave the waist broad and unbelted in every pose. Polished stylized 3D arcade game render. Exactly three equal columns by two equal rows in one landscape frame, six separate full-body sprites all fully inside their own cell with generous gutters. Right-facing three-quarter side view, same scale and consistent planted boot baseline. True alpha immediately around the silhouettes. No floor, background, grids, text, or effects. Reading order: grounded fighting idle; grounded second idle with hands a little higher; extended walking stride with right foot leading; passing walking step with opposite lead; rising jump with tucked knees; descending jump ready to land.
+
+</details>
+
+<details>
+<summary>Samantha combat prompt</summary>
+
+Produce a game sprite atlas based on this exact revised Samantha. Match cheeks, smile, bob, hoop earrings, long ivory lace-sleeved top that hangs over the waist, open plum vest, plum trousers and black boots. It is critical that her notably full, rounded midsection, broad hips, full arms and legs match the reference throughout. Leave the waist broad and unbelted in every pose. Polished stylized 3D arcade game render. Exactly three equal columns by two equal rows in one landscape frame, six separate full-body sprites all fully inside their own cell with generous gutters. Right-facing three-quarter side view, same scale and consistent planted boot baseline. True alpha immediately around the silhouettes. No floor, background, grids, text, or effects. Reading order: jab windup; clearly extended standing jab; kick anticipation with knee raised; fully extended waist-height side kick with foot inside cell; retracted kick with raised knee; ready stance. Natural adult anatomy. Preserve the revised build in dynamic poses.
+
+</details>
+
+<details>
+<summary>Samantha reactions prompt</summary>
+
+Produce a game sprite atlas based on this exact revised Samantha. Match cheeks, smile, bob, hoop earrings, long ivory lace-sleeved top that hangs over the waist, open plum vest, plum trousers and black boots. It is critical that her notably full, rounded midsection, broad hips, full arms and legs match the reference throughout. Leave the waist broad and unbelted in every pose. Polished stylized 3D arcade game render. Exactly three equal columns by two equal rows in one landscape frame, six separate full-body sprites all fully inside their own cell with generous gutters. Right-facing three-quarter side view, same scale and consistent planted boot baseline. True alpha immediately around the silhouettes. No floor, background, grids, text, or effects. Reading order: standing guard; block recoil with crossed forearms; backward stagger; safely kneeling after K.O. with one hand down; composed upright victory smile; second victory pose with relaxed thumbs-up. No injury or blood.
+
+</details>
+
+<details>
+<summary>Samantha donuts prompt</summary>
+
+Produce a game sprite atlas based on this exact revised Samantha. Match cheeks, smile, bob, hoop earrings, long ivory lace-sleeved top that hangs over the waist, open plum vest, plum trousers and black boots. It is critical that her notably full, rounded midsection, broad hips, full arms and legs match the reference throughout. Leave the waist broad and unbelted in every pose. Polished stylized 3D arcade game render. Exactly three equal columns by two equal rows in one landscape frame, six separate full-body sprites all fully inside their own cell with generous gutters. Right-facing three-quarter side view, same scale and consistent planted boot baseline. True alpha immediately around the silhouettes. No floor, background, grids, text, or effects. Reading order: ready stance; hands gather near waist; winds up with cupped hands drawn back; both open palms push forward at chest height releasing a magic volley; hands low and torso leaning forward in follow-through; returns to ready. No visible objects or donuts, which are rendered independently by the game.
+
+</details>
+
+<details>
+<summary>Kyle portrait prompt</summary>
+
+Create a new full-body UDM Fighters roster portrait. The person to render is the fair-skinned man shown alone in photos 1 and 2 and taking the mirror photo in image 3. Preserve his recognizable face, rounded cheeks, slightly asymmetrical friendly smile, short brushed brown hair with a natural high hairline, lightly stubbled jaw, and sturdy, slightly chubby natural adult build. Image 1 is the primary face and body reference; image 2 is a secondary close-up. Image 3 supplies the office outfit: white long-sleeve shirt with relaxed monochrome botanical print, slim black tie, dark trousers, black watch. Adapt these with white low-top sneakers from image 1 and neatly rolled sleeves. Image 4 is arcade rendering quality and stylization ONLY, never facial or wardrobe identity. Match UDM Fighters: expressive but clearly 3D-stylized, simplified skin and broad painted forms, strong cloth silhouettes. Standing three-quarter facing right, head tilted naturally toward camera, open relaxed hands, natural adult proportions, full height with both sneakers visible. Clean true transparent alpha around the single character. No hat, phone, signs, furniture, floor, cast shadow, text, effects, or background.
+
+</details>
+
+<details>
+<summary>Kyle movement prompt</summary>
+
+Create a production character sprite atlas for UDM Fighters, using the supplied Kyle portrait as a strict identity and wardrobe reference. Maintain his recognizable rounded cheeks, short brushed-back brown hair, light stubble, easy smile and slightly chubby, sturdy natural adult build with a soft midsection. Preserve the white botanical print shirt with sleeves rolled, slim black tie, round black watch, black trousers, and white low-top sneakers. Match the portrait's stylized 3D arcade art. Wide landscape 1536 by 1024 if possible. Exactly 3 equal columns by 2 equal rows, six unrelated pose cells of the same character, no silhouette crosses a cell edge. Right-facing three-quarter side view, fixed orthographic camera and scale, grounded shoes aligned within row. Room above the hair and below the shoes. Genuine transparent alpha immediately around each silhouette and in all gutters. No floor, text, logos, grid, backdrop or cast shadow. Reading order: relaxed grounded combat idle, hands loosely up; second grounded idle, arms higher and weight subtly shifted; wide walking stride with front heel leading; passing walking pose with opposite lead foot; jump rising with knees bent; jump descending with feet reaching down. Separate walking silhouettes.
+
+</details>
+
+<details>
+<summary>Kyle combat prompt</summary>
+
+Create a production character sprite atlas for UDM Fighters, using the supplied Kyle portrait as a strict identity and wardrobe reference. Maintain his recognizable rounded cheeks, short brushed-back brown hair, light stubble, easy smile and slightly chubby, sturdy natural adult build with a soft midsection. Preserve the white botanical print shirt with sleeves rolled, slim black tie, round black watch, black trousers, and white low-top sneakers. Match the portrait's stylized 3D arcade art. Wide landscape 1536 by 1024 if possible. Exactly 3 equal columns by 2 equal rows, six unrelated pose cells of the same character, no silhouette crosses a cell edge. Right-facing three-quarter side view, fixed orthographic camera and scale, grounded shoes aligned within row. Room above the hair and below the shoes. Genuine transparent alpha immediately around each silhouette and in all gutters. No floor, text, logos, grid, backdrop or cast shadow. Reading order: straight jab anticipation, fist near chest; fully extended side-on straight jab to screen right; kick windup with one knee up and foot tucked; waist-high fully extended side kick to screen right, boot safely inside its cell; retracting kick with knee still up; returning to neutral fighting stance.
+
+</details>
+
+<details>
+<summary>Kyle reactions prompt</summary>
+
+Create a production character sprite atlas for UDM Fighters, using the supplied Kyle portrait as a strict identity and wardrobe reference. Maintain his recognizable rounded cheeks, short brushed-back brown hair, light stubble, easy smile and slightly chubby, sturdy natural adult build with a soft midsection. Preserve the white botanical print shirt with sleeves rolled, slim black tie, round black watch, black trousers, and white low-top sneakers. Match the portrait's stylized 3D arcade art. Wide landscape 1536 by 1024 if possible. Exactly 3 equal columns by 2 equal rows, six unrelated pose cells of the same character, no silhouette crosses a cell edge. Right-facing three-quarter side view, fixed orthographic camera and scale, grounded shoes aligned within row. Room above the hair and below the shoes. Genuine transparent alpha immediately around each silhouette and in all gutters. No floor, text, logos, grid, backdrop or cast shadow. Reading order: grounded guard, forearms raised; block recoil with crossed forearms; hit stagger backward to screen left; safely kneeling after K.O. with one hand down and no injury; standing victory with relaxed confident smile; second victory with modest thumbs-up.
+
+</details>
+
+<details>
+<summary>Kyle cans prompt</summary>
+
+Create a production character sprite atlas for UDM Fighters, using the supplied Kyle portrait as a strict identity and wardrobe reference. Maintain his recognizable rounded cheeks, short brushed-back brown hair, light stubble, easy smile and slightly chubby, sturdy natural adult build with a soft midsection. Preserve the white botanical print shirt with sleeves rolled, slim black tie, round black watch, black trousers, and white low-top sneakers. Match the portrait's stylized 3D arcade art. Wide landscape 1536 by 1024 if possible. Exactly 3 equal columns by 2 equal rows, six unrelated pose cells of the same character, no silhouette crosses a cell edge. Right-facing three-quarter side view, fixed orthographic camera and scale, grounded shoes aligned within row. Room above the hair and below the shoes. Genuine transparent alpha immediately around each silhouette and in all gutters. No floor, text, logos, grid, backdrop or cast shadow. Reading order: grounded neutral guard; gathers hands toward chest; winds up with forearm drawn across chest; both hands open toward screen right at chest height launching an arcade energy-drink-can projectile burst; leaning forward slightly with hands lowering in follow-through; resetting with hands up and feet planted. Render the person only, without cans, energy effects or props, because the game draws the cans separately.
 
 </details>
