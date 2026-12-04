@@ -5,7 +5,10 @@
   --line: #34383e;
   --paper: #fff5e4;
   --muted: #b8babf;
-  --gold: #ffb557;
+  --accent: #46d9c1;
+  --accent-hover: #8aefdf;
+  --accent-light: #b5f3e9;
+  --accent-ink: #0a2725;
   --display: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
   color: var(--paper);
   background: var(--ink);
@@ -18,12 +21,12 @@ button {
   min-height: 40px; padding: .55rem .85rem; border: 1px solid var(--line);
   background: #14171c; color: var(--paper); font: inherit; font-weight: 750; cursor: pointer;
 }
-button:hover:not(:disabled), button[aria-pressed="true"] { border-color: var(--gold); color: #fff2dc; }
+button:hover:not(:disabled), button[aria-pressed="true"] { border-color: var(--accent); color: var(--paper); }
 button:disabled { opacity: .42; cursor: default; }
-:focus-visible { outline: 2px solid #fff0b6; outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent-light); outline-offset: 3px; }
 [hidden] { display: none !important; }
 h1, h2, p { margin: 0; }
-a { color: #ffcf93; }
+a { color: var(--accent-light); }
 .cabinet { width: min(1440px, calc(100% - 44px)); margin: 0 auto; padding: 18px 0; }
 .top, .brand, nav, .guide-head, footer { display: flex; align-items: center; }
 .top, .guide-head { justify-content: space-between; }
@@ -31,7 +34,7 @@ a { color: #ffcf93; }
 .brand { gap: 13px; }
 nav { gap: 7px; }
 h1 { font: 1.85rem/1 var(--display); text-transform: uppercase; letter-spacing: .06em; }
-.brand-name { color: var(--gold); transform: skewX(-7deg); }
+.brand-name { color: var(--accent); transform: skewX(-7deg); }
 .header-logo, .hero-logo { display: block; position: relative; overflow: hidden; }
 .header-logo { width: 104px; aspect-ratio: 479 / 175; flex: 0 0 auto; }
 .header-logo::before, .hero-logo::before {
@@ -90,13 +93,13 @@ canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%
 .clock { text-align: center; text-shadow: 0 2px 4px #000; }
 .clock b {
   display: block; padding: .12em 0 .15em; font: 2.7rem/.9 var(--display);
-  color: #ffe8bf; border: 1px solid #e7ad5977; background: linear-gradient(#201a16b8,#131418bd),url("assets/timer-frame.png") center / 100% 100%;
+  color: var(--accent-light); border: 1px solid #46d9c175; background: linear-gradient(#122525d9,#10171abd),url("assets/timer-frame.png") center / 100% 100%;
   clip-path: polygon(10% 0,90% 0,100% 12%,100% 82%,88% 100%,12% 100%,0 82%,0 12%);
 }
 .clock span { display: block; margin-top: 5px; }
 .message {
   position: absolute; inset: 40% 0 auto; font: clamp(2.3rem, 7.5vw, 7rem)/1 var(--display);
-  letter-spacing: .06em; text-align: center; color: #ffebbb; text-shadow: 3px 5px #533920, 0 0 26px #000;
+  letter-spacing: .06em; text-align: center; color: var(--accent-light); text-shadow: 3px 5px #143f3a, 0 0 26px #000;
   transform: skewX(-8deg); pointer-events: none;
 }
 
@@ -108,8 +111,8 @@ canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%
 }
 .title-screen::after {
   content: ""; position: absolute; z-index: -1; inset: 0;
-  background: linear-gradient(132deg, transparent 55%, #fbb5624b 55.15%, transparent 55.4%),
-    linear-gradient(0deg, #0a0c10c4, transparent 27%), radial-gradient(ellipse at 77% 55%, #d68a4029, transparent 58%);
+  background: linear-gradient(132deg, transparent 55%, #46d9c14b 55.15%, transparent 55.4%),
+    linear-gradient(0deg, #0a0c10c4, transparent 27%), radial-gradient(ellipse at 77% 55%, #46d9c125, transparent 58%);
 }
 .title-portraits { position: absolute; z-index: -1; inset: 0 0 0 38%; overflow: hidden; }
 .title-portraits img {
@@ -120,23 +123,23 @@ canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%
 .title-portraits .tyron-art { right: -7%; }
 .title-copy { margin-left: 7.3%; padding: 24px 0; }
 .eyebrow {
-  display: inline-flex; gap: 10px; align-items: center; color: #ffcf92;
+  display: inline-flex; gap: 10px; align-items: center; color: var(--accent-light);
   font-size: .78rem; font-weight: 850; letter-spacing: .24em; text-transform: uppercase;
 }
-.eyebrow::before { content: ""; width: 27px; height: 2px; background: var(--gold); }
+.eyebrow::before { content: ""; width: 27px; height: 2px; background: var(--accent); }
 .title-copy h2 {
   margin: 18px 0 31px; font: clamp(4rem, 11.5vw, 10rem)/.79 var(--display);
   text-transform: uppercase; letter-spacing: .025em;
   text-shadow: 5px 7px #08090d, 0 12px 52px #000a;
 }
-.title-copy h2 em { display: block; color: var(--gold); font-style: normal; transform: skewX(-8deg); }
+.title-copy h2 em { display: block; color: var(--accent); font-style: normal; transform: skewX(-8deg); }
 .primary {
   min-height: 48px; min-width: 160px; padding: .6rem 1.7rem; border: 0;
-  color: #1b1109; background: var(--gold); font-weight: 900; letter-spacing: .07em; text-transform: uppercase;
+  color: var(--accent-ink); background: var(--accent); font-weight: 900; letter-spacing: .07em; text-transform: uppercase;
   clip-path: polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
 }
-.primary:hover:not(:disabled) { color: #1b1109; background: #ffd291; }
-.primary:focus-visible { outline: 2px solid #211b19; outline-offset: -5px; }
+.primary:hover:not(:disabled) { color: var(--accent-ink); background: var(--accent-hover); }
+.primary:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -5px; }
 
 .select-screen {
   display: grid; grid-template-rows: auto minmax(0,1fr) auto; gap: 14px;
@@ -151,7 +154,7 @@ canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%
 .quiet { justify-self: start; border-color: #565054; background: #11141bbd; }
 .modes { display: flex; justify-self: end; gap: 5px; }
 .modes button { min-height: 35px; padding: .4rem .65rem; font-size: .88rem; white-space: nowrap; }
-.modes button[aria-pressed="true"] { background: #37281c; }
+.modes button[aria-pressed="true"] { background: #173934; }
 .roster { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; min-height: 0; }
 .fighter-card {
   position: relative; isolation: isolate; overflow: hidden; padding: 0; text-align: left;
