@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Neon Clash is an original two-player browser arcade fighter.">
+  <title>Neon Clash</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <main class="cabinet">
+    <header class="top">
+      <div class="brand"><span class="mark" aria-hidden="true"></span><h1>NEON<span>CLASH</span></h1></div>
+      <nav aria-label="Game options">
+        <button id="sound" aria-pressed="true">Sound on</button>
+        <button id="pause" disabled>Pause</button>
+      </nav>
+    </header>
+    <section class="arena" aria-label="Skyline Foundry fighting arena">
+      <canvas id="stage" width="1440" height="675" aria-label="Arcade fighting game"></canvas>
+      <div class="hud">
+        <div class="combatant ember">
+          <div class="identity"><strong>EMBER</strong><span>P1</span></div>
+          <div class="health" id="health0" role="meter" aria-label="Ember health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i></i></div>
+          <div class="meter" id="meter0" role="meter" aria-label="Ember special charge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><i></i></div>
+          <div class="wins" id="wins0" aria-label="Ember round wins"></div>
+        </div>
+        <div class="clock"><b id="timer">60</b><span id="round">ROUND 1</span></div>
+        <div class="combatant volt">
+          <div class="identity"><strong>VOLT</strong><span id="opponent">CPU</span></div>
+          <div class="health" id="health1" role="meter" aria-label="Volt health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i></i></div>
+          <div class="meter" id="meter1" role="meter" aria-label="Volt special charge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><i></i></div>
+          <div class="wins" id="wins1" aria-label="Volt round wins"></div>
+        </div>
+      </div>
+      <div class="message" id="message" role="status" hidden></div>
+      <div class="overlay" id="overlay">
+        <div class="panel">
+          <span class="eyebrow" id="panel-label">SKYLINE FOUNDRY</span>
+          <h2 id="panel-title">NEON <em>CLASH</em></h2>
+          <p id="panel-body">Win two rounds to take the match.</p>
+          <div class="modes" id="modes" aria-label="Opponent">
+            <button data-mode="cpu" aria-pressed="true">Vs CPU</button>
+            <button data-mode="local" aria-pressed="false">Local 2P</button>
+          </div>
+          <button class="primary" id="start">Start match</button>
+        </div>
+      </div>
+    </section>
+    <section id="touch" class="touch" aria-label="Touch controls">
+      <div aria-label="Movement">
+        <button data-key="KeyA" aria-label="Move left">◀</button>
+        <button data-key="KeyW" aria-label="Jump">▲</button>
+        <button data-key="KeyD" aria-label="Move right">▶</button>
+      </div>
+      <div aria-label="Combat">
+        <button data-key="KeyS">Block</button>
+        <button data-key="KeyF">Jab</button>
+        <button data-key="KeyG">Kick</button>
+        <button data-key="KeyH">Special</button>
+      </div>
+    </section>
+    <section class="guide" aria-label="Controls">
+      <div class="guide-head"><h2>Controls</h2><span>Keyboard · Special moves use charge</span></div>
+      <div class="control-table" id="controls"></div>
+    </section>
+    <footer><a href="credits.html">Asset credits</a></footer>
+  </main>
+</body>
+</html>
