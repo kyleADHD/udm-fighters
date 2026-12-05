@@ -2,7 +2,15 @@
 
 Open dist/index.html in Chrome or Edge. Choose a fighter, pick Vs CPU or Local 2P, then start the match. Each player has a dedicated set of keyboard controls shown below the arena. A special costs 40 charge. Charge recovers slowly over time and builds faster through combat. Win two rounds to take the match. Escape pauses play.
 
-The prototype uses plain JavaScript, CSS and Canvas. The roster and move timings live near the top of dist/game.js. Choose Brigette, Tyron, Samantha, or Kyle and set both roster slots on the fighter select screen. Player 1 starts on the left. The right side is either the CPU or Player 2. Specials cost 40 charge and require you to be on the ground. Brigette throws a spinning laptop that can be blocked or jumped. Tyron closes the gap with Hotfix Dash, a rushing palm strike. Samantha launches five spinning donuts at once with Donut Volley. Kyle launches three spinning cans with Monster Barrage. In CPU mode the special key is H for any fighter. In Local 2P it is H for Player 1 and L for Player 2. Pose timing and ground anchors are in fighterPose and fighterAnchors in dist/game.js. On touchscreens, play the CPU with the on-screen controls. After landing a jab you can cancel into a kick or special, and after landing a kick you can cancel into a special. The browser version loads all art and sound from dist/assets.
+The prototype uses plain JavaScript, CSS and Canvas. The roster and move timings live near the top of dist/game.js. Choose Brigette, Tyron, Samantha, or Kyle and set both roster slots on the fighter select screen. Player 1 starts on the left. The right side is either the CPU or Player 2. Specials cost 40 charge and require you to be on the ground. Brigette throws a spinning laptop that can be blocked or jumped. Tyron fires three small, spinning samoosas along one straight line with Samoosa Stars. Block the burst or jump over it. Samantha launches five spinning donuts at once with Donut Volley. Kyle fires three cans in quick succession along one straight line with Monster Barrage. In CPU mode the special key is H for any fighter. In Local 2P it is H for Player 1 and L for Player 2. Pose timing and ground anchors are in fighterPose and fighterAnchors in dist/game.js. On touchscreens, play the CPU with the on-screen controls. After landing a jab you can cancel into a kick or special, and after landing a kick you can cancel into a special. The browser version loads all art and sound from dist/assets.
+
+In fighter select, choose an outfit from **Costume**. Brigette has HYROX, Tyron has Courtside, Samantha has Stripes, and Kyle has Streetwear. Each fighter starts in their original outfit and remembers your costume choice while the game page stays open.
+
+In **Vs CPU**, choose Easy, Normal, or Hard under **CPU difficulty**. Normal is the default. Higher settings give opponents quicker decisions, more reliable defense, and more follow-ups after a hit. Brigette controls mid-range with Laptop Toss, Tyron closes in with jabs and jumps, Samantha makes space to throw donuts, and Kyle walks opponents down with kicks and close-range can bursts.
+
+Clean hits play a six-frame ImageGen blood spray and send droplets onto the arena floor. At 50% health or lower, fighters switch to ImageGen sprite sheets with painted-in bruises, cuts, and clothing scuffs. The damaged sheets cover both costumes. Floor marks fade during the round, and fighters start each new round clean.
+
+Brigette uses an open-palm strike, snap kick, hurdle jump, and open-hand parry. Tyron has a fast straight punch, a turning side kick, a high jump, and a tight boxer’s guard. Samantha uses a close hook, a push kick, a sideways leap, and a crossed-arm guard. Kyle has a slower overhand strike, a heavier heel kick, a compact hop, and a shoulder guard. The guards use the same block rules.
 
 ## Asset shortlist
 
@@ -11,10 +19,10 @@ The prototype uses plain JavaScript, CSS and Canvas. The roster and move timings
 | Fallback stage | [Industrial Parallax Background by Ansimuz](https://opengameart.org/content/industrial-parallax-background). Four seamless skyline layers leave a clear strip for the fight. The platform is drawn in Canvas to align with the collision floor. | CC0 |
 | Alternate arenas | [YPalmer's Dojo Stage](https://ypalmer.itch.io/dojo-stage-game-asset) is hand-drawn for a fighting game and comes as three layers or one flattened image. [Warped Sci-Fi Lab by Ansimuz](https://opengameart.org/content/warped-sci-fi-lab) offers a seamless indoor alternative. | CC0 |
 | Stage building blocks | [Background Elements](https://kenney.nl/assets/background-elements) supplies modular silhouettes. [Pixel Platformer](https://kenney.nl/assets/pixel-platformer) gives a pixel-scale tile base, and [Platformer Pack Medieval](https://kenney.nl/assets/platformer-pack-medieval) supplies castle shapes for a different stage direction. | CC0 |
-| Effects used in this build | [Particle Pack](https://kenney.nl/assets/particle-pack) for hit flashes and [Smoke Particles](https://kenney.nl/assets/smoke-particles) for landing dust. Laptop Toss, Hotfix Dash, Donut Volley, and Monster Barrage are rendered in Canvas. | CC0 |
+| Effects used in this build | [Particle Pack](https://kenney.nl/assets/particle-pack) for hit flashes and [Smoke Particles](https://kenney.nl/assets/smoke-particles) for landing dust. Laptop Toss, Samoosa Stars, Donut Volley, and Monster Barrage are rendered in Canvas. | CC0 |
 | Animated effects alternative | [Pimen's Battle VFX Hit Spark](https://pimen.itch.io/battle-vfx-hit-spark) offers one sample animation and a larger paid set. Its spritesheets and editable Aseprite sources fit a sprite-based art pipeline. | Custom terms permit commercial use and modification and prohibit standalone redistribution |
 | Interface and controls used in this build | [UI Pack – Sci-Fi](https://kenney.nl/assets/ui-pack-sci-fi) supplies the timer frame. [Input Prompts](https://kenney.nl/assets/input-prompts) supplies keyboard icons. [Input Prompts Pixel](https://kenney.nl/assets/input-prompts-pixel) is a pixel-art alternative. | CC0 |
-| Audio used in this build | [Impact Sounds](https://kenney.nl/assets/impact-sounds) provides separate punch, kick, block and K.O. bell clips. [UI Audio](https://kenney.nl/assets/ui-audio) handles menu feedback. [Voiceover Pack (Fighter)](https://kenney.nl/assets/voiceover-pack-fighter) supplies round calls and Fight. [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) provides the Hotfix Dash cue. Laptop Toss uses UI Audio and Impact Sounds. | CC0 |
+| Audio used in this build | [Impact Sounds](https://kenney.nl/assets/impact-sounds) provides separate punch, kick, block and K.O. bell clips. [UI Audio](https://kenney.nl/assets/ui-audio) handles menu feedback. [Voiceover Pack (Fighter)](https://kenney.nl/assets/voiceover-pack-fighter) supplies round calls and Fight. [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) provides the Samoosa Stars throw cue. Laptop Toss uses UI Audio and Impact Sounds. | CC0 |
 
 ## Original art
 
@@ -85,7 +93,7 @@ The [full-body portrait](art/tyron-it-developer-manager.png) uses both photo ref
 - [Movement](dist/assets/tyron-movement.png) contains two idle poses, two walking poses, and rising and landing poses.
 - [Combat](dist/assets/tyron-combat.png) contains jab and kick anticipation, extension, and recovery poses.
 - [Reactions](dist/assets/tyron-reactions.png) contains guard, block recoil, stagger, K.O., and victory poses.
-- [Hotfix Dash](dist/assets/tyron-rush.png) contains windup, dash, strike, and recovery poses.
+- [Samoosa Stars](dist/assets/tyron-rush.png) uses the original Hotfix Dash atlas for Tyron’s windup, throw, and recovery.
 
 <details>
 <summary>Portrait prompt</summary>

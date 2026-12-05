@@ -71,9 +71,19 @@
               <button data-mode="local" aria-pressed="false">Local 2P</button>
             </div>
           </header>
-          <div class="matchup-picks" id="matchup-picks" role="group" aria-label="Choose a side to edit">
-            <button aria-pressed="true"><span>P1</span><strong>Brigette</strong></button>
-            <button aria-pressed="false"><span>CPU</span><strong>Tyron</strong></button>
+          <div class="matchup-options">
+            <div class="matchup-picks" id="matchup-picks" role="group" aria-label="Choose a side to edit">
+              <button aria-pressed="true"><span>P1</span><strong>Brigette</strong></button>
+              <button aria-pressed="false"><span>CPU</span><strong>Tyron</strong></button>
+            </div>
+            <label class="difficulty-picker" for="difficulty">
+              <span>CPU difficulty</span>
+              <select id="difficulty">
+                <option value="easy">Easy</option>
+                <option value="normal" selected>Normal</option>
+                <option value="hard">Hard</option>
+              </select>
+            </label>
           </div>
           <div class="roster" id="character-select" role="group" aria-label="Player 1 fighter">
             <button class="fighter-card brigette" data-fighter="0" aria-pressed="true" aria-label="Brigette, Head of IT">
@@ -84,7 +94,7 @@
             <button class="fighter-card tyron" data-fighter="1" aria-pressed="false" aria-label="Tyron, IT Developer Manager">
               <span class="assignment">CPU</span>
               <img src="assets/tyron-portrait.png" alt="">
-              <span class="fighter-details"><strong>Tyron</strong><span>IT Developer Manager</span><span class="move-name">Hotfix Dash</span></span>
+              <span class="fighter-details"><strong>Tyron</strong><span>IT Developer Manager</span><span class="move-name">Samoosa Stars</span></span>
             </button>
             <button class="fighter-card samantha" data-fighter="2" aria-pressed="false" aria-label="Samantha, IT Tester">
               <span class="assignment" hidden></span>
@@ -97,7 +107,16 @@
               <span class="fighter-details"><strong>Kyle</strong><span>Senior Developer</span><span class="move-name">Monster Barrage</span></span>
             </button>
           </div>
-          <div class="select-actions"><button class="primary" id="start">Start match</button></div>
+          <div class="select-actions">
+            <label class="costume-picker" for="costume">
+              <span>Costume</span>
+              <select id="costume">
+                <option value="0">Original</option>
+                <option value="1">Alternate</option>
+              </select>
+            </label>
+            <button class="primary" id="start">Start match</button>
+          </div>
         </div>
 
         <div class="result-screen" id="result-screen" hidden>
