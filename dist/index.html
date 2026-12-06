@@ -69,6 +69,8 @@
             <div class="modes" id="modes" role="group" aria-label="Match mode">
               <button data-mode="cpu" aria-pressed="true">Vs CPU</button>
               <button data-mode="local" aria-pressed="false">Local 2P</button>
+              <button data-mode="watch" aria-pressed="false">CPU vs CPU</button>
+              <button data-mode="story" aria-pressed="false">Story</button>
             </div>
           </header>
           <div class="matchup-options">
@@ -106,6 +108,21 @@
               <img src="assets/kyle-portrait.png" alt="">
               <span class="fighter-details"><strong>Kyle</strong><span>Senior Developer</span><span class="move-name">Monster Barrage</span></span>
             </button>
+            <button class="fighter-card humbs" data-fighter="4" aria-pressed="false" aria-label="Humbs, IT Support">
+              <span class="assignment" hidden></span>
+              <img src="assets/humbs-portrait.webp" alt="">
+              <span class="fighter-details"><strong>Humbs</strong><span>IT Support</span><span class="move-name">On Hold</span></span>
+            </button>
+            <button class="fighter-card uncle" data-fighter="5" aria-pressed="false" aria-label="Uncle TK, IT Support Manager">
+              <span class="assignment" hidden></span>
+              <img src="assets/uncle-portrait.webp" alt="">
+              <span class="fighter-details"><strong>Uncle TK</strong><span>IT Support Manager</span><span class="move-name">Hard Reboot</span></span>
+            </button>
+            <button class="fighter-card ipfi" data-fighter="6" aria-pressed="false" aria-label="Ipfi, IT Support">
+              <span class="assignment" hidden></span>
+              <img src="assets/ipfi-portrait.webp" alt="">
+              <span class="fighter-details"><strong>Ipfi</strong><span>IT Support</span><span class="move-name">Notification Storm</span></span>
+            </button>
           </div>
           <div class="select-actions">
             <label class="costume-picker" for="costume">
@@ -116,6 +133,20 @@
               </select>
             </label>
             <button class="primary" id="start">Start match</button>
+          </div>
+        </div>
+
+        <div class="story-screen" id="story-screen" hidden>
+          <header class="story-header">
+            <p id="story-label">Chapter 1</p>
+            <h2 id="story-title">The Last Working Laptop</h2>
+          </header>
+          <video id="story-video" playsinline controls preload="none" aria-labelledby="story-title">
+            <track id="story-captions" kind="captions" src="assets/story-opening.vtt" srclang="en" label="English" default>
+          </video>
+          <div class="story-actions">
+            <button class="quiet" id="story-back">Fighter select</button>
+            <button class="primary" id="story-action">Start fight</button>
           </div>
         </div>
 
@@ -146,7 +177,7 @@
         <button data-key="KeyH">Special</button>
       </div>
     </section>
-    <section class="guide" aria-label="Controls">
+    <section class="guide" id="control-guide" aria-label="Controls">
       <div class="guide-head"><h2>Controls</h2><span>Specials cost 40 charge</span></div>
       <div class="control-table" id="controls"></div>
     </section>

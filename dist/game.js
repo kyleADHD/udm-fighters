@@ -22,12 +22,18 @@ const roster = [
   { name: 'Tyron', special: 'Samoosa Stars', move: 'samoosas', specialSheet: 'rush', costume: 'Courtside' },
   { name: 'Samantha', special: 'Donut Volley', move: 'donuts', costume: 'Stripes' },
   { name: 'Kyle', special: 'Monster Barrage', move: 'cans', costume: 'Streetwear' },
+  { id: 'humbs', name: 'Humbs', special: 'On Hold', move: 'headsets', heightScale: .95, format: 'webp' },
+  { id: 'uncle', name: 'Uncle TK', special: 'Hard Reboot', move: 'reboot', heightScale: 1.015, format: 'webp' },
+  { id: 'ipfi', name: 'Ipfi', special: 'Notification Storm', move: 'alerts', heightScale: 1.06, format: 'webp' },
 ];
 const cpuStyles = {
   laptop: { spacing: 225, retreat: 155, throwRange: 330, special: .73, jab: .62, jump: .12 },
   samoosas: { spacing: 145, retreat: 0, throwRange: 270, special: .78, jab: .86, jump: .70 },
   donuts: { spacing: 310, retreat: 195, throwRange: 425, special: .86, jab: .45, jump: .28 },
   cans: { spacing: 100, retreat: 0, throwRange: 155, special: .82, jab: .20, jump: .08 },
+  headsets: { spacing: 200, retreat: 110, throwRange: 305, special: .75, jab: .74, jump: .33 },
+  reboot: { spacing: 115, retreat: 0, throwRange: 190, special: .78, jab: .28, jump: .10 },
+  alerts: { spacing: 270, retreat: 135, throwRange: 365, special: .80, jab: .52, jump: .50 },
 };
 const cpuDifficulty = {
   easy: { think: .36, variance: .22, defend: .34, attack: .62, combo: 0 },
@@ -41,6 +47,9 @@ const attacks = {
   samoosas: { end: .55, active: .21, projectile: true, cost: 40, damage: 6, chip: 1, push: 155, stun: .20, gain: 0 },
   donuts: { end: .63, active: .24, projectile: true, cost: 40, damage: 5, chip: 1, push: 108, stun: .16, gain: 0 },
   cans: { end: .58, active: .23, projectile: true, cost: 40, damage: 7, chip: 1, push: 145, stun: .19, gain: 0 },
+  headsets: { end: .60, active: .23, projectile: true, cost: 40, damage: 10, chip: 2, push: 160, stun: .23, gain: 0 },
+  reboot: { end: .65, active: .25, projectile: true, cost: 40, damage: 20, chip: 3, push: 280, stun: .30, gain: 0 },
+  alerts: { end: .61, active: .22, projectile: true, cost: 40, damage: 6, chip: 1, push: 132, stun: .17, gain: 0 },
 };
 const fightStyles = {
   laptop: {
@@ -63,6 +72,21 @@ const fightStyles = {
     kick: { ...attacks.kick, active: .20, end: .49, range: 118, damage: 16, push: 210 },
     jump: 475, airSpeed: 165,
   },
+  headsets: {
+    jab: { ...attacks.jab, active: .085, range: 82 },
+    kick: { ...attacks.kick, active: .18, range: 109 },
+    jump: 525, airSpeed: 190,
+  },
+  reboot: {
+    jab: { ...attacks.jab, active: .105, range: 89, damage: 9 },
+    kick: { ...attacks.kick, active: .205, range: 116, damage: 15 },
+    jump: 490, airSpeed: 170,
+  },
+  alerts: {
+    jab: { ...attacks.jab, active: .09, range: 87 },
+    kick: { ...attacks.kick, active: .185, range: 113 },
+    jump: 535, airSpeed: 191,
+  },
 };
 // Each trajectory defines the launch distance, height, horizontal speed, and vertical velocity.
 const projectilePatterns = {
@@ -72,6 +96,9 @@ const projectilePatterns = {
     72 - Math.abs(offset) * 6, 104 - offset * 11, 540 - Math.abs(offset) * 42, offset * 35 - 10,
   ]) },
   cans: { gravity: 0, interval: .052, lifetime: .57, paths: Array(3).fill([59, 103, 655, 0]) },
+  headsets: { gravity: 210, interval: .075, lifetime: .80, paths: [[54, 112, 600, -58], [54, 96, 540, -22]] },
+  reboot: { gravity: 0, lifetime: .47, paths: [[55, 76, 555, 0]] },
+  alerts: { gravity: 0, interval: .065, lifetime: .82, paths: [[58, 120, 620, 6], [58, 103, 620, 20], [58, 86, 620, 32]] },
 };
 const backgrounds = ['bg', 'far-buildings', 'buildings', 'foreground'].map(name => sprite(name + '.png'));
 const spark = sprite('spark.png');
@@ -83,18 +110,18 @@ const impactDuration = .30;
 const impactOrigins = [[.34, .64], [.20, .67], [.11, .72], [.11, .72], [.11, .72], [.11, .72]];
 const slashes = [];
 const stageArt = sprite('udm-reception.png');
-const fighterSprites = roster.map(({ move }) => [0, 1].map(() => Object.fromEntries(
+const fighterSprites = roster.map(({ move, costume }) => Array.from({ length: costume ? 2 : 1 }, () => Object.fromEntries(
   ['movement', 'combat', 'reactions', move].map(sheet => [sheet, { clean: new Image(), damaged: new Image() }])
 )));
 const signatureSprites = roster.map(() => [new Image(), new Image()]);
 const costumeChoices = roster.map(() => 0);
 
 function fighterArt(characterIndex, costume, asset, damaged = false) {
-  const name = roster[characterIndex].name.toLowerCase();
+  const { name, id = name.toLowerCase(), format = 'png' } = roster[characterIndex];
   const outfit = costume ? '-alt' : '';
   const variant = damaged ? '-damaged' : '';
-  const extension = costume || damaged || asset === 'signature' ? 'webp' : 'png';
-  return `assets/${name}${outfit}-${asset}${variant}.${extension}`;
+  const extension = costume || damaged || asset === 'signature' ? 'webp' : format;
+  return `assets/${id}${outfit}-${asset}${variant}.${extension}`;
 }
 
 function sprite(filename) {
@@ -104,7 +131,7 @@ function sprite(filename) {
 }
 
 const elements = Object.fromEntries(
-  ['sound', 'pause', 'timer', 'round', 'player-role', 'opponent', 'message', 'overlay', 'panel-label', 'panel-title', 'panel-body', 'modes', 'matchup-picks', 'character-select', 'title-screen', 'select-screen', 'result-screen', 'play', 'back', 'panel-action', 'change-fighter', 'start', 'costume', 'difficulty', 'controls']
+  ['sound', 'pause', 'timer', 'round', 'player-role', 'opponent', 'message', 'overlay', 'panel-label', 'panel-title', 'panel-body', 'modes', 'matchup-picks', 'character-select', 'title-screen', 'select-screen', 'story-screen', 'result-screen', 'story-label', 'story-title', 'story-video', 'story-captions', 'story-action', 'story-back', 'play', 'back', 'panel-action', 'change-fighter', 'start', 'costume', 'difficulty', 'controls']
     .map(id => [id, document.getElementById(id)])
 );
 const hud = [...document.querySelectorAll('.hud .combatant')].map((card, i) => ({
@@ -116,7 +143,9 @@ const hud = [...document.querySelectorAll('.hud .combatant')].map((card, i) => (
 
 const clips = {
   ui: 'ui.ogg', jab: 'jab.ogg', kick: 'kick.ogg', guard: 'guard.ogg',
-  laptop: 'laptop.ogg', donuts: 'donuts.ogg', cans: 'cans.ogg', samoosas: 'arc.ogg', fight: 'fight.ogg', ko: 'ko.ogg', round1: 'round1.ogg', round2: 'round2.ogg', round3: 'round3.ogg',
+  laptop: 'laptop.ogg', donuts: 'donuts.ogg', cans: 'cans.ogg', samoosas: 'arc.ogg',
+  headsets: 'arc.ogg', reboot: 'guard.ogg', alerts: 'ui.ogg',
+  fight: 'fight.ogg', ko: 'ko.ogg', round1: 'round1.ogg', round2: 'round2.ogg', round3: 'round3.ogg',
 };
 let sound = true;
 const audio = Object.fromEntries(Object.entries(clips).map(([name, file]) => {
@@ -133,9 +162,14 @@ function play(name) {
   clip.play().catch(() => {});
 }
 
-let mode = 'cpu';
+const requestedMode = new URLSearchParams(window.location.search).get('mode');
+let autoStart = requestedMode === 'autoplay';
+let mode = autoStart ? 'watch' : requestedMode === 'story' ? 'story' : 'cpu';
 let difficulty = 'normal';
 const matchup = [0, 1];
+const chapterRivals = [1, 3, 0, 2, 5, 6, 4];
+let freeOpponent = matchup[1];
+let storyScene = null;
 let selectingSlot = 0;
 let state = 'menu';
 let paused = false;
@@ -173,23 +207,26 @@ const fighterButtons = [...elements['character-select'].querySelectorAll('button
 const slotButtons = [...elements['matchup-picks'].querySelectorAll('button')];
 
 function showScreen(screen, focus) {
-  for (const name of ['title', 'select', 'result']) elements[name + '-screen'].hidden = name !== screen;
+  for (const name of ['title', 'select', 'story', 'result']) elements[name + '-screen'].hidden = name !== screen;
   elements.overlay.dataset.screen = screen;
   elements.overlay.hidden = false;
   focus.focus({ preventScroll: true });
 }
 
 function showTitle() {
+  autoStart = false;
   state = 'menu';
   showScreen('title', elements.play);
 }
 
 function showFighterSelect() {
+  if (storyScene) closeStoryScene();
   state = 'select';
+  paused = false;
   play('ui');
   selectingSlot = 0;
-  updatePlayers();
   showScreen('select', fighterButtons[matchup[0]]);
+  updatePlayers();
 }
 
 function showPanel(label, title, body, action, canChangeFighter) {
@@ -199,6 +236,30 @@ function showPanel(label, title, body, action, canChangeFighter) {
   elements['panel-action'].textContent = action;
   elements['change-fighter'].hidden = !canChangeFighter;
   showScreen('result', elements['panel-action']);
+}
+
+function showStoryScene(scene) {
+  const ending = scene === 'ending';
+  storyScene = scene;
+  state = 'story';
+  elements.pause.disabled = true;
+  elements['story-label'].textContent = ending ? 'Chapter 1 · After the match' : 'Chapter 1';
+  elements['story-title'].textContent = ending ? 'Release Deployed' : 'The Last Working Laptop';
+  elements['story-action'].textContent = ending ? 'Continue' : 'Skip to fight';
+  elements['story-captions'].src = `assets/story-${scene}.vtt`;
+  const video = elements['story-video'];
+  video.muted = !sound;
+  video.src = `assets/story-${scene}.mp4`;
+  showScreen('story', elements['story-action']);
+  video.play().catch(() => {});
+}
+
+function closeStoryScene() {
+  const video = elements['story-video'];
+  video.pause();
+  video.removeAttribute('src');
+  video.load();
+  storyScene = null;
 }
 
 function updateHud() {
@@ -252,7 +313,7 @@ function togglePause() {
   keys.clear();
   pressed.clear();
   elements.pause.textContent = paused ? 'Resume' : 'Pause';
-  if (paused) showPanel('UDM RECEPTION', 'PAUSED', 'Press Esc or choose Resume to continue.', 'Resume', false);
+  if (paused) showPanel('UDM RECEPTION', 'PAUSED', 'Press Esc or choose Resume to continue.', 'Resume', mode === 'watch');
   else {
     elements.overlay.hidden = true;
     elements.pause.focus({ preventScroll: true });
@@ -287,11 +348,16 @@ function finishRound() {
   state = 'matchEnd';
   setBanner('');
   elements.pause.disabled = true;
+  if (mode === 'story') {
+    if (winner.i === 0) showStoryScene('ending');
+    else showPanel('Chapter 1', 'The laptop goes to ' + winner.name, 'Win two rounds to take the laptop and get the release out.', 'Try again', true);
+    return;
+  }
   showPanel('Match complete', winner.name + ' wins', wins[0] + ' – ' + wins[1], 'Rematch', true);
 }
 
 function inputFor(fighter, other, dt) {
-  if (mode === 'local' || fighter.i === 0) {
+  if (mode === 'local' || (mode !== 'watch' && fighter.i === 0)) {
     const map = bindings[fighter.i];
     return {
       move: Number(keys.has(map.right)) - Number(keys.has(map.left)),
@@ -775,6 +841,24 @@ const fighterAnchors = [
       [226,490,[134,30],[288,47]],
     ],
   },
+  {
+    movement: [[256,495,[190,32],[312,41]],[251,495,[188,32],[318,40]],[230,493,[131,24],[368,18]],[251,499,[140,32],[377,19]],[242,449],[240,489]],
+    combat: [[260,494,[170,26],[347,40]],[239,494,[138,24],[341,42]],[261,494,[217,38]],[212,494,[201,38]],[267,494,[229,37]],[230,494,[152,29],[323,41]]],
+    reactions: [[255,502,[176,33],[348,46]],[261,501,[186,36],[338,42]],[257,502,[179,31],[313,48]],[272,502,[153,12],[232,48],[343,44]],[253,504,[179,32],[319,43]],[250,504,[179,30],[318,43]]],
+    headsets: [[259,503,[200,33],[290,41]],[255,503,[200,33],[290,41]],[255,503,[200,33],[289,41]],[252,503,[199,33],[290,41]],[253,503,[200,33],[290,41]],[257,503,[200,33],[290,41]]],
+  },
+  {
+    movement: [[250,493,[200,31],[309,43]],[253,493,[197,30],[307,44]],[258,491,[112,38],[406,50]],[258,495,[158,17],[353,48]],[241,408],[231,491]],
+    combat: [[260,494,[153,35],[372,45]],[223,493,[127,34],[349,48]],[241,491,[203,50]],[239,497,[207,36]],[257,493,[220,49]],[227,497,[148,35],[328,46]]],
+    reactions: [[257,500,[177,33],[356,12]],[246,490,[173,34]],[243,489,[180,39]],[281,492,[170,19],[260,36],[372,48]],[260,497,[199,29],[302,39]],[255,497,[185,29],[298,34]]],
+    reboot: [[269,498,[212,28]],[241,500,[141,28]],[228,498,[124,32]],[246,499,[141,32]],[243,499,[132,33],[379,12]],[244,499,[185,29],[334,12]]],
+  },
+  {
+    movement: [[245,495,[172,31],[306,41]],[240,494,[175,31],[309,39]],[241,491,[135,25],[376,16]],[267,494,[137,19],[380,24]],[229,424],[229,493]],
+    combat: [[241,494,[149,31],[323,38]],[216,494,[127,31],[305,38]],[256,492,[223,35]],[205,497,[186,34]],[237,497,[216,38]],[235,497,[168,32],[320,40]]],
+    reactions: [[264,498,[189,29],[334,45]],[264,497,[178,35],[336,39]],[260,495,[167,34],[311,45]],[269,505,[144,20],[215,34],[356,48]],[255,505,[191,28],[313,43]],[244,506,[184,28],[307,43]]],
+    alerts: [[255,499,[209,28],[307,14]],[260,499,[209,28],[307,14]],[257,499,[209,28],[307,13]],[257,499,[209,28],[307,12]],[257,499,[209,28],[307,11]],[254,499,[209,28],[306,11]]],
+  },
 ];
 
 // Each alternate atlas has its own pivots and floor contacts in the same 512-pixel cells.
@@ -920,6 +1004,9 @@ const specialTimings = {
   samoosas: [.055, .13, attacks.samoosas.active, .35, .46],
   donuts: [.055, .16, attacks.donuts.active, .43, .54],
   cans: [.05, .14, attacks.cans.active, .37, .48],
+  headsets: [.05, .14, attacks.headsets.active, .37, .49],
+  reboot: [.06, .16, attacks.reboot.active, .40, .53],
+  alerts: [.05, .13, attacks.alerts.active, .37, .49],
 };
 
 function fighterPose(fighter) {
@@ -936,7 +1023,7 @@ function fighterPose(fighter) {
       return [name, frame === -1 ? 5 : frame];
     }
     const start = name === 'kick' ? 2 : 0;
-    const hasRecoveryFrames = fighterAnchors[fighter.characterIndex].combat.length >= 6;
+    const hasRecoveryFrames = (fighterAnchors[fighter.characterIndex]?.combat.length ?? 6) >= 6;
     if (age < move.active - .015) return ['combat', start];
     if (age < move.active + .10) return ['combat', start + 1];
     if (age < move.end - .06) return ['combat', hasRecoveryFrames && name === 'kick' ? 4 : start];
@@ -1159,7 +1246,7 @@ function signatureFrame(sheet, index) {
 }
 
 function drawFighter(fighter) {
-  const { x, y, face, hp, flash } = fighter;
+  const { x, y, face, hp, flash, heightScale = 1 } = fighter;
   const [name, index] = fighterPose(fighter);
   const sheets = fighterSprites[fighter.characterIndex][fighter.costumeIndex][name];
   if (!available(sheets.clean)) return;
@@ -1187,13 +1274,13 @@ function drawFighter(fighter) {
     cellWidth = Math.floor(sheets.clean.naturalWidth / 3);
     cellHeight = Math.floor(sheets.clean.naturalHeight / 2);
     const anchors = fighter.costumeIndex ? alternateFighterAnchors : fighterAnchors;
-    [anchorX, anchorY, ...contacts] = anchors[fighter.characterIndex][name][index];
+    [anchorX, anchorY, ...contacts] = anchors[fighter.characterIndex]?.[name]?.[index] ?? [256, 494];
     sx = index % 3 * cellWidth;
     sy = Math.floor(index / 3) * cellHeight;
   }
   const sole = Math.round((anchorY + dy) * cellHeight / 512);
   const sourceHeight = Math.min(cellHeight, sole + 3);
-  const scale = 156 * fighterScale * poseScale / cellHeight;
+  const scale = 156 * fighterScale * heightScale * poseScale / cellHeight;
   const pixelScale = cellWidth / 512 * scale;
   const frameWidth = cellWidth * scale;
   const frameHeight = sourceHeight * scale;
@@ -1388,11 +1475,74 @@ function drawCan(p) {
   ctx.restore();
 }
 
+function drawHeadset(p) {
+  const direction = Math.sign(p.vx);
+  ctx.save();
+  ctx.translate(p.x, stageY(p.y));
+  drawShotTrail(p, 25, '#ffbd68b3');
+  ctx.scale(direction, 1);
+  ctx.rotate(-.55 + p.age * 9);
+  ctx.shadowColor = '#ffc778ac';
+  ctx.shadowBlur = 7;
+  ctx.strokeStyle = '#ffbd71';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.arc(0, 1, 14, Math.PI, 2 * Math.PI);
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  rect('#231824', -17, -1, 8, 15);
+  rect('#231824', 9, -1, 8, 15);
+  rect('#ffe2b0', -16, 0, 2, 11);
+  rect('#ffe2b0', 14, 0, 2, 11);
+  line('#ffbe73', 2, [[13, 10], [10, 17], [2, 19]]);
+  ctx.restore();
+}
+
+function drawReboot(p) {
+  const direction = Math.sign(p.vx);
+  ctx.save();
+  ctx.translate(p.x, stageY(p.y));
+  drawShotTrail(p, 55, '#75f5dfb5');
+  ctx.scale(direction, 1);
+  const size = 19 + 25 * Math.sin(Math.PI * p.age / p.lifetime);
+  for (const [offset, weight, tint] of [[-9, 5, '#46a4ae86'], [0, 5, '#95ffe3'], [8, 2, '#dbfff1']]) {
+    ctx.strokeStyle = tint;
+    ctx.lineWidth = weight;
+    ctx.beginPath();
+    ctx.ellipse(offset, 0, size * .48, size, .12, -1.35, 1.35);
+    ctx.stroke();
+  }
+  line('#bafff1', 2.5, [[8, -9], [16, 0], [8, 9]]);
+  ctx.restore();
+}
+
+function drawAlert(p) {
+  const direction = Math.sign(p.vx);
+  ctx.save();
+  ctx.translate(p.x, stageY(p.y));
+  drawShotTrail(p, 32, '#a7c3ffb2');
+  ctx.rotate(direction * .10 * Math.sin(p.age * 14 + p.variant));
+  ctx.strokeStyle = '#dbe8ff';
+  ctx.fillStyle = '#304d9b';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(-17, -10, 34, 20, 5);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#f3f6ff';
+  ctx.beginPath();
+  ctx.arc(-8, 0, 3, 0, Math.PI * 2);
+  ctx.fill();
+  line('#f3f6ff', 1.5, [[-1, -3], [10, -3]]);
+  line('#bbcbf9', 1.5, [[-1, 3], [7, 3]]);
+  ctx.restore();
+}
+
 function render() {
   ctx.save();
   if (shake > 0) ctx.translate(Math.sin(effectTime * 180) * shake, Math.cos(effectTime * 153) * shake * .3);
   scenery();
-  if (state === 'menu' || state === 'select') {
+  if (state === 'menu' || state === 'select' || state === 'story') {
     ctx.restore();
     return;
   }
@@ -1403,6 +1553,9 @@ function render() {
     if (p.kind === 'donuts') drawDonut(p);
     else if (p.kind === 'cans') drawCan(p);
     else if (p.kind === 'samoosas') drawSamoosa(p);
+    else if (p.kind === 'headsets') drawHeadset(p);
+    else if (p.kind === 'reboot') drawReboot(p);
+    else if (p.kind === 'alerts') drawAlert(p);
     else drawLaptop(p);
   }
   for (const hit of slashes) {
@@ -1460,18 +1613,23 @@ const keyIcons = { '←': 'arrow_left', '→': 'arrow_right', '↑': 'arrow_up',
 function updateMatchReadiness() {
   const sheets = matchup.flatMap(i => Object.values(fighterSprites[i][costumeChoices[i]]));
   const signaturesReady = matchup.every(i => signatureSprites[i][costumeChoices[i]].complete);
-  const ready = signaturesReady && sheets.every(({ clean, damaged }) => available(clean) && damaged.src && damaged.complete);
+  const ready = signaturesReady && sheets.every(({ clean, damaged }) => available(clean) && damaged.complete);
   const failed = sheets.some(({ clean }) => clean.src && clean.complete && !clean.naturalWidth);
   elements.start.disabled = !ready;
-  elements.start.textContent = ready ? 'Start match' : failed ? 'Fighter art unavailable' : 'Loading fighters…';
+  const startLabel = { watch: 'Watch match', story: 'Start chapter' }[mode] ?? 'Start match';
+  elements.start.textContent = ready ? startLabel : failed ? 'Fighter art unavailable' : 'Loading fighters…';
+  if (autoStart && state === 'select' && ready) {
+    autoStart = false;
+    beginMatch();
+  }
 }
 
 function requestFighterArt() {
   for (const i of matchup) {
-    const { move, specialSheet = move } = roster[i];
+    const { move, specialSheet = move, costume: alternate } = roster[i];
     const costume = costumeChoices[i];
     const signature = signatureSprites[i][costume];
-    if (!signature.hasAttribute('src')) {
+    if (alternate && !signature.hasAttribute('src')) {
       signature.addEventListener('load', updateMatchReadiness, { once: true });
       signature.addEventListener('error', updateMatchReadiness, { once: true });
       signature.src = fighterArt(i, costume, 'signature');
@@ -1479,6 +1637,7 @@ function requestFighterArt() {
     for (const [sheet, images] of Object.entries(fighterSprites[i][costume])) {
       const filename = sheet === move ? specialSheet : sheet;
       for (const [variant, image] of Object.entries(images)) {
+        if (variant === 'damaged' && !alternate) continue;
         if (image.hasAttribute('src')) continue;
         image.addEventListener('load', updateMatchReadiness, { once: true });
         image.addEventListener('error', updateMatchReadiness, { once: true });
@@ -1491,26 +1650,36 @@ function requestFighterArt() {
 
 function updatePlayers() {
   const local = mode === 'local';
+  const watching = mode === 'watch';
+  const story = mode === 'story';
+  if (story) matchup[1] = chapterRivals[matchup[0]];
+  for (const option of elements.modes.querySelectorAll('button')) {
+    option.setAttribute('aria-pressed', option.dataset.mode === mode);
+  }
   elements.difficulty.closest('label').hidden = local;
-  const roles = ['P1', local ? 'P2' : 'CPU'];
+  const roles = watching ? ['CPU 1', 'CPU 2'] : ['P1', local ? 'P2' : 'CPU'];
   elements['player-role'].textContent = roles[0];
   elements.opponent.textContent = roles[1];
   for (const [i, characterIndex] of matchup.entries()) {
-    const { name } = roster[characterIndex];
+    const { name, id = name.toLowerCase() } = roster[characterIndex];
     const card = hud[i];
-    card.card.className = 'combatant ' + (i ? 'combatant-right ' : '') + name.toLowerCase();
+    card.card.className = 'combatant ' + (i ? 'combatant-right ' : '') + id;
     card.name.textContent = name;
     card.portrait.src = fighterArt(characterIndex, costumeChoices[characterIndex], 'portrait');
     card.health.setAttribute('aria-label', name + ' health');
     card.meter.setAttribute('aria-label', name + ' special charge');
     card.wins.setAttribute('aria-label', name + ' round wins: ' + wins[i]);
     slotButtons[i].setAttribute('aria-pressed', i === selectingSlot);
+    slotButtons[i].disabled = story && i === 1;
     slotButtons[i].querySelector('span').textContent = roles[i];
     slotButtons[i].querySelector('strong').textContent = name;
   }
   const selected = matchup[selectingSlot];
   elements['character-select'].setAttribute('aria-label', roles[selectingSlot] + ' fighter');
-  elements.costume.options[1].textContent = roster[selected].costume;
+  elements.costume.closest('label').hidden = !roster[selected].costume;
+  elements.costume.options[1].textContent = roster[selected].costume ?? 'Alternate';
+  elements.costume.options[1].hidden = !roster[selected].costume;
+  elements.costume.options[1].disabled = !roster[selected].costume;
   elements.costume.value = costumeChoices[selected];
   for (const [i, button] of fighterButtons.entries()) {
     button.setAttribute('aria-pressed', i === selected);
@@ -1520,8 +1689,10 @@ function updatePlayers() {
     assignment.textContent = roles[matchup.indexOf(i)] || '';
     assignment.hidden = !assignment.textContent;
   }
-  document.querySelector('#touch').hidden = local;
+  document.querySelector('#touch').hidden = local || watching;
+  document.querySelector('#control-guide').hidden = watching;
   if (state === 'select') requestFighterArt();
+  if (watching) return;
   const playerControls = local ? matchup.entries() : [[0, matchup[0]]];
   elements.controls.innerHTML = [...playerControls].map(([layout, fighter]) => {
     const character = roster[fighter];
@@ -1534,7 +1705,7 @@ function updatePlayers() {
       }).join('');
       return '<span>' + icons + ' ' + name + '</span>';
     }).join('');
-    return '<div class="control-row ' + character.name.toLowerCase() + '"><strong>' + character.name + '</strong>' + labels + '</div>';
+    return '<div class="control-row ' + (character.id ?? character.name.toLowerCase()) + '"><strong>' + character.name + '</strong>' + labels + '</div>';
   }).join('');
   for (const icon of elements.controls.querySelectorAll('img')) {
     function fallback() { icon.replaceWith(icon.dataset.key); }
@@ -1556,17 +1727,37 @@ elements.costume.addEventListener('change', () => {
   updatePlayers();
 });
 elements.start.addEventListener('click', () => {
-  play('ui');
-  beginMatch();
+  autoStart = false;
+  if (mode === 'story') showStoryScene('opening');
+  else {
+    play('ui');
+    beginMatch();
+  }
+});
+elements['story-video'].addEventListener('ended', () => {
+  if (storyScene === 'opening') elements['story-action'].textContent = 'Start fight';
+});
+elements['story-back'].addEventListener('click', showFighterSelect);
+elements['story-action'].addEventListener('click', () => {
+  const ending = storyScene === 'ending';
+  closeStoryScene();
+  if (ending) {
+    state = 'matchEnd';
+    showPanel('Chapter complete', 'The release is live', 'A new message just came in from upstairs.', 'Replay chapter', true);
+  } else {
+    beginMatch();
+  }
 });
 elements['panel-action'].addEventListener('click', () => {
   play('ui');
   if (paused) togglePause();
+  else if (mode === 'story' && wins[0] === 2) showStoryScene('opening');
   else beginMatch();
 });
 elements.pause.addEventListener('click', togglePause);
 elements.sound.addEventListener('click', () => {
   sound = !sound;
+  elements['story-video'].muted = !sound;
   if (!sound) Object.values(audio).forEach(clip => clip.pause());
   else play('ui');
   elements.sound.textContent = sound ? 'Sound on' : 'Sound off';
@@ -1574,9 +1765,16 @@ elements.sound.addEventListener('click', () => {
 });
 for (const button of elements.modes.querySelectorAll('button')) {
   button.addEventListener('click', () => {
-    mode = button.dataset.mode;
+    autoStart = false;
+    const next = button.dataset.mode;
+    if (next === 'story' && mode !== 'story') {
+      freeOpponent = matchup[1];
+      selectingSlot = 0;
+    } else if (mode === 'story' && next !== 'story' && freeOpponent !== matchup[0]) {
+      matchup[1] = freeOpponent;
+    }
+    mode = next;
     updatePlayers();
-    for (const option of elements.modes.querySelectorAll('button')) option.setAttribute('aria-pressed', option === button);
     play('ui');
     updateHud();
   });
@@ -1584,7 +1782,7 @@ for (const button of elements.modes.querySelectorAll('button')) {
 
 function chooseFighter(index) {
   const otherSlot = 1 - selectingSlot;
-  if (matchup[otherSlot] === index) matchup[otherSlot] = matchup[selectingSlot];
+  if (mode !== 'story' && matchup[otherSlot] === index) matchup[otherSlot] = matchup[selectingSlot];
   matchup[selectingSlot] = index;
   play('ui');
   updatePlayers();
@@ -1605,6 +1803,7 @@ window.addEventListener('keydown', event => {
   if (event.ctrlKey || event.metaKey || event.altKey) return;
   if (event.code === 'Escape' && !event.repeat) {
     if (state === 'select') showTitle();
+    else if (state === 'story') showFighterSelect();
     else togglePause();
     return;
   }
@@ -1617,7 +1816,7 @@ window.addEventListener('keydown', event => {
     fighterButtons[index].focus({ preventScroll: true });
     return;
   }
-  if (!gameKeys.has(event.code) || paused || !['intro', 'live'].includes(state)) return;
+  if (mode === 'watch' || !gameKeys.has(event.code) || paused || !['intro', 'live'].includes(state)) return;
   event.preventDefault();
   if (!keys.has(event.code)) pressed.add(event.code);
   keys.add(event.code);
@@ -1627,7 +1826,7 @@ window.addEventListener('keyup', event => keys.delete(event.code));
 for (const button of document.querySelectorAll('#touch button')) {
   const code = button.dataset.key;
   button.addEventListener('pointerdown', event => {
-    if (mode !== 'cpu' || paused || !['intro', 'live'].includes(state)) return;
+    if ((mode !== 'cpu' && mode !== 'story') || paused || !['intro', 'live'].includes(state)) return;
     event.preventDefault();
     button.setPointerCapture(event.pointerId);
     if (!keys.has(code)) pressed.add(code);
@@ -1638,7 +1837,7 @@ for (const button of document.querySelectorAll('#touch button')) {
   }
 }
 window.addEventListener('blur', () => {
-  if (!paused) togglePause();
+  if (!paused && mode !== 'watch') togglePause();
 });
 
 let last = performance.now();
@@ -1657,6 +1856,13 @@ function frame(now) {
   updateHud();
   requestAnimationFrame(frame);
 }
-updatePlayers();
+if (autoStart) {
+  for (const character of matchup) costumeChoices[character] = 1;
+  showFighterSelect();
+} else if (mode === 'story') {
+  showFighterSelect();
+} else {
+  updatePlayers();
+}
 updateHud();
 requestAnimationFrame(frame);
