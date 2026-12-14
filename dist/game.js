@@ -25,66 +25,77 @@ const roster = [
   { id: 'humbs', name: 'Humbs', special: 'On Hold', move: 'headsets', heightScale: .95, format: 'webp' },
   { id: 'uncle', name: 'Uncle TK', special: 'Hard Reboot', move: 'reboot', heightScale: 1.015, format: 'webp' },
   { id: 'ipfi', name: 'Ipfi', special: 'Notification Storm', move: 'alerts', heightScale: 1.06, format: 'webp' },
+  { name: 'Jacqui', special: 'G63 Call-Out', move: 'motorcade', format: 'webp' },
 ];
 const cpuStyles = {
   laptop: { spacing: 225, retreat: 155, throwRange: 330, special: .73, jab: .62, jump: .12 },
-  samoosas: { spacing: 145, retreat: 0, throwRange: 270, special: .78, jab: .86, jump: .70 },
-  donuts: { spacing: 310, retreat: 195, throwRange: 425, special: .86, jab: .45, jump: .28 },
-  cans: { spacing: 100, retreat: 0, throwRange: 155, special: .82, jab: .20, jump: .08 },
-  headsets: { spacing: 200, retreat: 110, throwRange: 305, special: .75, jab: .74, jump: .33 },
-  reboot: { spacing: 115, retreat: 0, throwRange: 190, special: .78, jab: .28, jump: .10 },
+  samoosas: { spacing: 180, retreat: 108, throwRange: 285, special: .78, jab: .72, jump: .70 },
+  donuts: { spacing: 235, retreat: 135, throwRange: 335, special: .86, jab: .45, jump: .28 },
+  cans: { spacing: 135, retreat: 88, throwRange: 195, special: .82, jab: .20, jump: .08 },
+  headsets: { spacing: 210, retreat: 130, throwRange: 340, special: .75, jab: .52, jump: .33 },
+  reboot: { spacing: 175, retreat: 112, throwRange: 263, special: .78, jab: .47, jump: .10 },
+  motorcade: {
+    spacing: 210, retreat: 135, throwRange: 355, special: .68, jab: .75, jump: .29,
+    hard: { spacing: 255, retreat: 170, throwRange: 425 },
+  },
   alerts: { spacing: 270, retreat: 135, throwRange: 365, special: .80, jab: .52, jump: .50 },
 };
 const cpuDifficulty = {
   easy: { think: .36, variance: .22, defend: .34, attack: .62, combo: 0 },
   normal: { think: .25, variance: .20, defend: .53, attack: .80, combo: .28 },
-  hard: { think: .10, variance: .13, defend: .86, attack: 1, combo: .75 },
+  hard: { think: .17, variance: .16, defend: .68, attack: .94, combo: .53 },
 };
 const attacks = {
   jab: { kind: 'jab', end: .30, active: .09, range: 83, damage: 8, push: 125, stun: .20, gain: 10 },
-  kick: { kind: 'kick', end: .49, active: .19, range: 110, damage: 14, push: 195, stun: .29, gain: 15 },
+  kick: { kind: 'kick', end: .49, active: .195, range: 110, damage: 14, push: 195, stun: .29, gain: 15 },
   laptop: { end: .58, active: .22, projectile: true, cost: 40, damage: 21, chip: 3, push: 220, stun: .31, gain: 0 },
-  samoosas: { end: .55, active: .21, projectile: true, cost: 40, damage: 6, chip: 1, push: 155, stun: .20, gain: 0 },
-  donuts: { end: .63, active: .24, projectile: true, cost: 40, damage: 5, chip: 1, push: 108, stun: .16, gain: 0 },
+  samoosas: { end: .55, active: .20, projectile: true, cost: 40, damage: 7, chip: 1, push: 155, stun: .20, gain: 0 },
+  donuts: { end: .63, active: .22, projectile: true, cost: 40, damage: 4, chip: 1, push: 108, stun: .16, gain: 0 },
   cans: { end: .58, active: .23, projectile: true, cost: 40, damage: 7, chip: 1, push: 145, stun: .19, gain: 0 },
-  headsets: { end: .60, active: .23, projectile: true, cost: 40, damage: 10, chip: 2, push: 160, stun: .23, gain: 0 },
-  reboot: { end: .65, active: .25, projectile: true, cost: 40, damage: 20, chip: 3, push: 280, stun: .30, gain: 0 },
+  headsets: { end: .72, active: .21, projectile: true, cost: 40, damage: 16, chip: 2, push: 160, stun: .26, gain: 0 },
+  reboot: { end: .65, active: .24, projectile: true, cost: 40, damage: 18, chip: 3, push: 280, stun: .30, gain: 0 },
+  motorcade: { end: .57, active: .19, projectile: true, cost: 40, damage: 20, chip: 3, push: 420, stun: .82, gain: 0 },
   alerts: { end: .61, active: .22, projectile: true, cost: 40, damage: 6, chip: 1, push: 132, stun: .17, gain: 0 },
 };
 const fightStyles = {
   laptop: {
-    jab: { ...attacks.jab, active: .10, range: 90, damage: 7 },
-    kick: { ...attacks.kick, active: .18, end: .47, range: 113, damage: 13 },
+    jab: { ...attacks.jab, active: .10, range: 86, damage: 7 },
+    kick: { ...attacks.kick, active: .19, end: .48, range: 111, damage: 13 },
     jump: 520, airSpeed: 185,
   },
   samoosas: {
-    jab: { ...attacks.jab, active: .075, end: .28, range: 79 },
+    jab: { ...attacks.jab, active: .085, end: .30, range: 81 },
     kick: { ...attacks.kick, end: .47, range: 111 },
     jump: 550, airSpeed: 195,
   },
   donuts: {
-    jab: { ...attacks.jab, active: .095, range: 80, push: 142 },
-    kick: { ...attacks.kick, active: .18, end: .46, range: 105, push: 230 },
+    jab: { ...attacks.jab, active: .09, range: 84, push: 142 },
+    kick: { ...attacks.kick, active: .18, end: .46, range: 109, push: 230 },
     jump: 505, airSpeed: 187,
   },
   cans: {
-    jab: { ...attacks.jab, active: .105, end: .32, range: 88, damage: 10 },
-    kick: { ...attacks.kick, active: .20, end: .49, range: 118, damage: 16, push: 210 },
+    jab: { ...attacks.jab, active: .10, end: .32, range: 88, damage: 10 },
+    kick: { ...attacks.kick, active: .19, end: .49, range: 117, damage: 15, push: 210 },
     jump: 475, airSpeed: 165,
   },
   headsets: {
-    jab: { ...attacks.jab, active: .085, range: 82 },
-    kick: { ...attacks.kick, active: .18, range: 109 },
+    jab: { ...attacks.jab, active: .10, range: 82 },
+    kick: { ...attacks.kick, active: .195, range: 110 },
     jump: 525, airSpeed: 190,
   },
   reboot: {
-    jab: { ...attacks.jab, active: .105, range: 89, damage: 9 },
-    kick: { ...attacks.kick, active: .205, range: 116, damage: 15 },
+    jab: { ...attacks.jab, active: .095, range: 89, damage: 9 },
+    kick: { ...attacks.kick, active: .19, range: 116, damage: 15 },
     jump: 490, airSpeed: 170,
   },
+  motorcade: {
+    jab: { ...attacks.jab, active: .09, range: 88 },
+    kick: { ...attacks.kick, active: .18, range: 115 },
+    jump: 505, airSpeed: 182,
+  },
   alerts: {
-    jab: { ...attacks.jab, active: .09, range: 87 },
-    kick: { ...attacks.kick, active: .185, range: 113 },
+    jab: { ...attacks.jab, active: .09, range: 89 },
+    kick: { ...attacks.kick, active: .18, range: 113 },
     jump: 535, airSpeed: 191,
   },
 };
@@ -96,11 +107,17 @@ const projectilePatterns = {
     72 - Math.abs(offset) * 6, 104 - offset * 11, 540 - Math.abs(offset) * 42, offset * 35 - 10,
   ]) },
   cans: { gravity: 0, interval: .052, lifetime: .57, paths: Array(3).fill([59, 103, 655, 0]) },
-  headsets: { gravity: 210, interval: .075, lifetime: .80, paths: [[54, 112, 600, -58], [54, 96, 540, -22]] },
+  headsets: { gravity: 0, lifetime: .44, paths: [[54, 102, 800, 0]] },
   reboot: { gravity: 0, lifetime: .47, paths: [[55, 76, 555, 0]] },
+  motorcade: { gravity: 0, paths: [[0, 63, 1100, 0]] },
   alerts: { gravity: 0, interval: .065, lifetime: .82, paths: [[58, 120, 620, 6], [58, 103, 620, 20], [58, 86, 620, 32]] },
 };
 const backgrounds = ['bg', 'far-buildings', 'buildings', 'foreground'].map(name => sprite(name + '.png'));
+const g63 = sprite('g63.webp');
+const knockdownArt = sprite('g63-knockdown.webp');
+const damagedKnockdownArt = sprite('g63-knockdown-damaged.webp');
+const motorcadeArt = [g63, knockdownArt, damagedKnockdownArt];
+const carWidth = 514;
 const spark = sprite('spark.png');
 const dust = sprite('dust.png');
 const bloodImpactArt = sprite('blood-impact.webp');
@@ -111,7 +128,7 @@ const impactOrigins = [[.34, .64], [.20, .67], [.11, .72], [.11, .72], [.11, .72
 const slashes = [];
 const stageArt = sprite('udm-reception.png');
 const fighterSprites = roster.map(({ move, costume }) => Array.from({ length: costume ? 2 : 1 }, () => Object.fromEntries(
-  ['movement', 'combat', 'reactions', move].map(sheet => [sheet, { clean: new Image(), damaged: new Image() }])
+  ['movement', 'walk', 'combat', 'reactions', move].map(sheet => [sheet, { clean: new Image(), damaged: new Image() }])
 )));
 const signatureSprites = roster.map(() => [new Image(), new Image()]);
 const costumeChoices = roster.map(() => 0);
@@ -120,7 +137,7 @@ function fighterArt(characterIndex, costume, asset, damaged = false) {
   const { name, id = name.toLowerCase(), format = 'png' } = roster[characterIndex];
   const outfit = costume ? '-alt' : '';
   const variant = damaged ? '-damaged' : '';
-  const extension = costume || damaged || asset === 'signature' ? 'webp' : format;
+  const extension = costume || damaged || asset === 'signature' || asset === 'walk' ? 'webp' : format;
   return `assets/${id}${outfit}-${asset}${variant}.${extension}`;
 }
 
@@ -144,6 +161,7 @@ const hud = [...document.querySelectorAll('.hud .combatant')].map((card, i) => (
 const clips = {
   ui: 'ui.ogg', jab: 'jab.ogg', kick: 'kick.ogg', guard: 'guard.ogg',
   laptop: 'laptop.ogg', donuts: 'donuts.ogg', cans: 'cans.ogg', samoosas: 'arc.ogg',
+  motorcade: 'g63.ogg',
   headsets: 'arc.ogg', reboot: 'guard.ogg', alerts: 'ui.ogg',
   fight: 'fight.ogg', ko: 'ko.ogg', round1: 'round1.ogg', round2: 'round2.ogg', round3: 'round3.ogg',
 };
@@ -167,7 +185,7 @@ let autoStart = requestedMode === 'autoplay';
 let mode = autoStart ? 'watch' : requestedMode === 'story' ? 'story' : 'cpu';
 let difficulty = 'normal';
 const matchup = [0, 1];
-const chapterRivals = [1, 3, 0, 2, 5, 6, 4];
+const chapterRivals = [1, 3, 0, 2, 5, 6, 4, 0];
 let freeOpponent = matchup[1];
 let storyScene = null;
 let selectingSlot = 0;
@@ -184,6 +202,7 @@ let hitStop = 0;
 let shake = 0;
 let effectTime = 0;
 let projectiles = [];
+let headsetTether = null;
 let particles = [];
 let blood = [];
 let fighters = newFighters();
@@ -193,7 +212,7 @@ function newFighters() {
     ...roster[characterIndex], characterIndex, costumeIndex: costumeChoices[characterIndex],
     i, x: i ? 689 : 271, y: 0, vx: 0, vy: 0,
     face: i ? -1 : 1, hp: 100, charge: 50, stun: 0, guard: false,
-    attack: null, queued: null, reaction: null, flash: 0, aiWait: 0, aiGuard: 0, walk: 0,
+    attack: null, queued: null, reaction: null, flash: 0, aiWait: 0, aiGuard: 0, walk: .5, walking: false,
   }));
 }
 
@@ -282,6 +301,7 @@ function updateHud() {
 function beginRound() {
   fighters = newFighters();
   projectiles = [];
+  headsetTether = null;
   particles = [];
   blood = [];
   slashes.length = 0;
@@ -323,13 +343,15 @@ function togglePause() {
 function endRound() {
   state = 'roundEnd';
   countdown = roundEndDuration;
-  projectiles = [];
+  projectiles = projectiles.filter(p => p.kind === 'motorcade' && p.connected);
+  headsetTether = null;
   const [a, b] = fighters;
   const winner = a.hp === b.hp ? null : a.hp > b.hp ? a : b;
   roundWinner = winner;
   if (winner) wins[winner.i]++;
   for (const fighter of fighters) {
     fighter.attack = null;
+    fighter.walking = false;
     fighter.guard = false;
     fighter.queued = null;
     fighter.vx = 0;
@@ -367,17 +389,20 @@ function inputFor(fighter, other, dt) {
   }
   const distance = Math.abs(other.x - fighter.x);
   const style = cpuStyles[fighter.move];
+  const positioning = style[difficulty] ?? style;
   const { jab, kick } = fightStyles[fighter.move];
   const level = cpuDifficulty[difficulty];
-  const specialReady = fighter.charge >= attacks[fighter.move].cost && fighter.y === 0;
-  const spacing = specialReady ? style.spacing : 75;
+  const specialReady = fighter.charge >= attacks[fighter.move].cost && fighter.y === 0
+    && (fighter.move !== 'motorcade' || !projectiles.some(p => p.kind === 'motorcade'));
+  const spacing = specialReady ? positioning.spacing : 75;
   const roomBehind = fighter.face > 0 ? fighter.x > 63 : fighter.x < width - 63;
   fighter.aiWait -= dt;
   fighter.aiGuard = Math.max(0, fighter.aiGuard - dt);
-  const retreat = specialReady && roomBehind && distance < style.retreat;
+  const retreat = specialReady && roomBehind && distance < positioning.retreat;
   const input = { move: retreat ? -fighter.face : distance > spacing ? fighter.face : 0,
     jump: false, guard: fighter.aiGuard > 0 };
   if (fighter.aiWait > 0 || fighter.stun || input.guard) return input;
+  if (other.reaction === 'runOver' || other.reaction === 'springUp') return input;
 
   if (fighter.attack) {
     const action = specialReady ? 'special' : 'kick';
@@ -390,10 +415,10 @@ function inputFor(fighter, other, dt) {
 
   fighter.aiWait = level.think + Math.random() * level.variance;
   const incoming = projectiles.find(p => {
-    if (p.age < 0 || p.owner !== other || Math.sign(p.vx) === fighter.face) return false;
+    if (p.connected || p.age < 0 || p.owner !== other || Math.sign(p.vx) === fighter.face) return false;
     const arrival = (fighter.x - p.x) / p.vx;
     const height = floor - (p.y + p.vy * arrival + .5 * p.gravity * arrival ** 2);
-    return arrival > 0 && arrival < .34 && p.age + arrival < p.lifetime && height >= 24 && height <= 136;
+    return arrival > 0 && arrival < (p.kind === 'motorcade' ? .12 : .28) && p.age + arrival < p.lifetime && height >= 24 && height <= 136;
   });
   const attack = other.attack;
   const meleeThreat = attack && !attack.hit && !attack.move.projectile
@@ -407,7 +432,7 @@ function inputFor(fighter, other, dt) {
     }
     return input;
   }
-  if (specialReady && other.y > -65 && distance <= style.throwRange
+  if (specialReady && other.y > -65 && distance <= positioning.throwRange
       && Math.random() < style.special * level.attack) {
     input.attack = 'special';
   } else if (distance <= kick.range && Math.random() < level.attack) {
@@ -417,7 +442,7 @@ function inputFor(fighter, other, dt) {
 }
 
 function canCancelAttack(attack, action) {
-  return attack?.connected && attack.age >= attack.move.active + .035
+  return attack?.connected && !attack.move.cost && attack.age >= attack.move.active + .035
     && (action === 'special' || (attack.name === 'jab' && action === 'kick'));
 }
 
@@ -426,12 +451,16 @@ function beginAttack(fighter, action) {
   const name = action === 'special' ? fighter.move : action;
   const move = action === 'special' ? attacks[name] : fightStyles[fighter.move][action];
   if (move.cost && (fighter.charge < move.cost || fighter.y < -3)) return;
+  if (name === 'motorcade') {
+    if (projectiles.some(p => p.kind === 'motorcade')) return;
+    play('ui');
+  }
   fighter.charge -= move.cost || 0;
   fighter.attack = { name, move, age: 0, hit: false, connected: false };
 }
 
 function impact(source, target, move, direction, count = 1, volley = null) {
-  if (!target.hp) return;
+  if (!target.hp || target.reaction === 'runOver' || target.reaction === 'springUp') return;
   const blocked = target.guard && target.face === -direction;
   const damage = count * (blocked ? (move.chip ?? (move.cost ? 4 : 0)) : move.damage);
   target.hp = Math.max(0, target.hp - damage);
@@ -439,11 +468,27 @@ function impact(source, target, move, direction, count = 1, volley = null) {
   target.flash = blocked ? .08 : .16;
   target.reaction = blocked ? 'block' : 'stagger';
   if (!blocked) {
+    if (target.attack?.name === 'motorcade' && !target.attack.hit) {
+      target.charge = Math.min(100, target.charge + attacks.motorcade.cost / 2);
+    }
     target.attack = null;
     target.queued = null;
   }
   if (source.attack?.move === move) source.attack.connected = !blocked;
   target.vx = direction * move.push * (blocked ? .34 : 1);
+  const runOver = move === attacks.motorcade && !blocked;
+  if (runOver) {
+    target.reaction = 'runOver';
+    target.vy = -225;
+    target.guard = false;
+    target.face = -direction;
+  }
+  if (move === attacks.headsets && !blocked && target.hp && source.attack?.move === move) {
+    target.vx = 0;
+    if (target.y < 0) target.vy = Math.max(target.vy, 180);
+    target.face = -direction;
+    headsetTether = { source, target, direction, age: 0 };
+  }
   // Staggered hits from the same throw award charge on first contact.
   if (!volley?.credited) {
     target.charge = clamp(target.charge + (blocked ? 8 : 5), 0, 100);
@@ -451,9 +496,9 @@ function impact(source, target, move, direction, count = 1, volley = null) {
     if (volley) volley.credited = true;
   }
   hitStop = blocked ? .033 : .060;
-  shake = blocked ? 3 : 7;
+  shake = runOver ? 11 : blocked ? 3 : 7;
   const x = target.x - direction * 21;
-  const y = floor + target.y - 77;
+  const y = floor + (runOver ? -63 : target.y - 77);
   const impactY = !blocked && move.kind === 'jab' ? y - 38 : y;
   if (!blocked && damage > 0) sprayBlood(x, impactY, direction, damage);
   const duration = blocked ? .22 : impactDuration;
@@ -467,6 +512,10 @@ function updateFighter(fighter, input, dt) {
   fighter.flash = Math.max(0, fighter.flash - dt);
   fighter.stun = Math.max(0, fighter.stun - dt);
   fighter.charge = Math.min(100, fighter.charge + dt * 3.6);
+  if (fighter.reaction === 'runOver' || fighter.reaction === 'springUp') {
+    updateKnockdown(fighter, dt);
+    return;
+  }
   if (input.attack) fighter.queued = { name: input.attack, time: .14 };
   if (fighter.queued && (fighter.queued.time -= dt) <= 0) fighter.queued = null;
   const free = !fighter.stun && !fighter.attack;
@@ -485,8 +534,27 @@ function updateFighter(fighter, input, dt) {
   else fighter.vx *= Math.pow(.001, dt);
   fighter.x = clamp(fighter.x + fighter.vx * dt, 45, width - 45);
   advanceVertical(fighter, dt);
-  fighter.walk += Math.abs(fighter.vx) * dt / 25;
   if (fighter.attack) fighter.attack.age += dt;
+}
+
+function updateKnockdown(fighter, dt) {
+  if (fighter.reaction === 'runOver') {
+    fighter.stun = Math.max(fighter.stun, .1);
+    fighter.vx *= Math.pow(.001, dt);
+    fighter.x = clamp(fighter.x + fighter.vx * dt, 45, width - 45);
+    if (fighter.y === 0 && fighter.vy === 0) {
+      if (projectiles.some(p => p.kind === 'motorcade')) return;
+      fighter.reaction = 'springUp';
+      fighter.vy = -330;
+      fighter.vx = 0;
+      burst(fighter.x, floor - 4, '#cec5ba', 6, 'dust');
+    }
+  }
+  advanceVertical(fighter, dt);
+  if (fighter.reaction === 'springUp' && fighter.y === 0) {
+    fighter.reaction = null;
+    fighter.stun = 0;
+  }
 }
 
 function advanceVertical(fighter, dt) {
@@ -507,7 +575,8 @@ function launchProjectiles(fighter, action) {
   paths.forEach(([distance, height, speed, vy], variant) => {
     projectiles.push({
       owner: fighter, kind: name, move, volley, variant, age: -variant * interval, gravity, lifetime,
-      x: fighter.x + fighter.face * distance, y: floor + fighter.y - height,
+      x: name === 'motorcade' ? (fighter.face > 0 ? 0 : width) : fighter.x + fighter.face * distance,
+      y: floor + fighter.y - height,
       vx: fighter.face * speed, vy,
     });
   });
@@ -517,7 +586,7 @@ function resolveAttack(fighter, other) {
   const action = fighter.attack;
   if (!action) return null;
   const { name, move, age } = action;
-  if (age >= move.end) {
+  if (age >= move.end && headsetTether?.source !== fighter) {
     fighter.attack = null;
     return null;
   }
@@ -536,6 +605,48 @@ function resolveAttack(fighter, other) {
   return null;
 }
 
+function reelHeadset(dt) {
+  const { source, target, direction } = headsetTether;
+  if (!source.attack || !source.hp || !target.hp) {
+    headsetTether = null;
+    return;
+  }
+  headsetTether.age += dt;
+  const gap = (target.x - source.x) * direction - (fighterSpacing + 8);
+  const travel = Math.min(Math.max(0, gap), 950 * dt);
+  if (target.y === 0 && Math.floor(target.x / 44) !== Math.floor((target.x - direction * travel) / 44)) {
+    burst(target.x, floor - 4, '#e6bf96', 3, 'dust');
+  }
+  target.x -= direction * travel;
+  target.vx = 0;
+  target.stun = Math.max(target.stun, .18);
+  if (gap <= travel) {
+    headsetTether = null;
+    source.attack = null;
+  }
+}
+
+// The leading bumper is the hit point. Keep driving until the rear clears the arena.
+function driveCar(car, dt) {
+  car.x += car.vx * dt;
+  const rear = car.x - Math.sign(car.vx) * carWidth;
+  if (rear > 0 && rear < width && Math.floor(car.age * 25) !== Math.floor((car.age - dt) * 25)) {
+    burst(rear, floor, '#cec5ba', 3, 'dust');
+  }
+  return car.vx > 0 ? rear < width : rear > 0;
+}
+
+function advanceStride(fighter, startX) {
+  const distance = fighter.x - startX;
+  fighter.walking = fighter.y === 0 && !fighter.attack && !fighter.stun && !fighter.guard
+    && distance * fighter.vx > 0;
+  if (!fighter.walking) return;
+
+  // One cycle covers two 92-pixel steps in the 256-pixel walk cells.
+  const stride = 184 * 156 * fighterScale * (fighter.heightScale ?? 1) / 256;
+  fighter.walk = (fighter.walk + distance * fighter.face / stride + 1) % 1;
+}
+
 function advanceCombat(dt) {
   if (hitStop > 0) {
     hitStop -= dt;
@@ -549,6 +660,8 @@ function advanceCombat(dt) {
   const inputB = inputFor(b, a, dt);
   pressed.clear();
   const order = a.x <= b.x ? [a, b] : [b, a];
+  const startA = a.x;
+  const startB = b.x;
   updateFighter(a, inputA, dt);
   updateFighter(b, inputB, dt);
   if (Math.abs(a.y - b.y) < 80 && order[1].x - order[0].x < fighterSpacing) {
@@ -557,14 +670,22 @@ function advanceCombat(dt) {
     order[0].x = center - halfSpacing;
     order[1].x = center + halfSpacing;
   }
+  advanceStride(a, startA);
+  advanceStride(b, startB);
   const hits = [resolveAttack(a, b), resolveAttack(b, a)].filter(Boolean);
   const volleyHits = new Map();
   projectiles = projectiles.filter(p => {
+    if (p.kind === 'headsets' && p.owner.attack?.move !== p.move) return false;
     p.age += dt;
     if (p.age < 0) return true;
     if (p.age >= p.lifetime) return false;
     const flightTime = Math.min(dt, p.age);
-    p.x += p.vx * flightTime;
+    if (p.kind === 'motorcade') {
+      if (!driveCar(p, flightTime)) return false;
+      if (p.connected) return true;
+    } else {
+      p.x += p.vx * flightTime;
+    }
     p.y += p.vy * flightTime;
     p.vy += p.gravity * flightTime;
     if (p.y >= floor - 10) {
@@ -580,11 +701,16 @@ function advanceCombat(dt) {
         if (volley) volley[4]++;
         else volleyHits.set(p.volley, [...hit, 1, p.volley]);
       } else hits.push(hit);
+      if (p.kind === 'motorcade') {
+        p.connected = true;
+        return true;
+      }
       return false;
     }
     return p.x > -60 && p.x < width + 60;
   });
   for (const hit of [...hits, ...volleyHits.values()]) impact(...hit);
+  if (headsetTether) reelHeadset(dt);
   if (!a.hp || !b.hp || time === 0) endRound();
 }
 
@@ -622,7 +748,14 @@ function update(dt) {
   } else if (state === 'live') {
     advanceCombat(dt);
   } else if (state === 'roundEnd') {
-    for (const fighter of fighters) advanceVertical(fighter, dt);
+    projectiles = projectiles.filter(car => {
+      car.age += dt;
+      return driveCar(car, dt);
+    });
+    for (const fighter of fighters) {
+      fighter.flash = Math.max(0, fighter.flash - dt);
+      advanceVertical(fighter, dt);
+    }
     if ((countdown -= dt) <= 0) finishRound();
   }
 }
@@ -709,68 +842,70 @@ function scenery() {
 const fighterAnchors = [
   {
     movement: [
-      [262,494,[187,29],[323,41]],
-      [262,494,[188,29],[323,41]],
-      [256,491,[167,24],[352,17]],
-      [266,495,[289,38]],
-      [266,465],
-      [257,485,[202,18],[312,8]],
+      [250,494,[187,29],[312,41]],
+      [250,494,[188,29],[312,41]],
+      [249,494,[166,25],[355,22]],
+      [247,494,[184,10],[288,39]],
+      [248,470],
+      [249,487,[198,23],[304,25]],
     ],
     combat: [
-      [263,489,[149,26],[357,43]],
-      [241,489,[133,23],[349,42]],
-      [216,487,[217,45]],
-      [187,489,[179,27]],
+      [245,496,[150,28],[347,40]],
+      [243,496,[150,28],[346,41]],
+      [237,496,[217,40]],
+      [202,496,[182,30]],
+      [195,496,[150,28]],
+      [225,496,[134,28],[332,42]],
     ],
     reactions: [
-      [281,496,[185,29],[362,44]],
-      [264,496,[168,29],[347,44]],
-      [233,496,[235,56]],
-      [266,493,[155,15],[230,43],[356,43]],
-      [252,494,[178,26],[307,43]],
-      [229,493,[168,26],[283,42]],
+      [273,497,[185,29],[360,44]],
+      [255,497,[166,30],[345,44]],
+      [253,497,[238,64]],
+      [271,494,[151,18],[229,46],[357,45]],
+      [244,496,[179,27],[308,45]],
+      [224,495,[164,28],[283,44]],
     ],
     laptop: [
-      [257,494,[182,28],[318,42]],
-      [235,494,[140,29],[290,16],[334,26]],
-      [224,494,[111,28],[308,44]],
-      [220,498,[113,29],[312,44]],
-      [233,498,[111,30],[304,44]],
-      [233,498,[140,28],[306,43]],
+      [234,492,[182,28],[316,42]],
+      [236,492,[143,29],[318,43]],
+      [219,492,[121,28],[301,43]],
+      [229,494,[116,29],[311,44]],
+      [223,494,[113,31],[305,45]],
+      [224,494,[141,30],[306,44]],
     ],
   },
   {
     movement: [
-      [276,480,[179,27],[334,42]],
-      [267,480,[165,28],[329,42]],
-      [258,477,[137,40],[336,17]],
-      [272,488,[357,44]],
-      [255,452],
-      [257,490,[191,13],[284,17]],
+      [245,482,[159,30],[331,46]],
+      [238,481,[150,30],[330,47]],
+      [211,479,[132,46],[352,19]],
+      [238,485,[357,48]],
+      [234,470],
+      [237,493,[195,20],[292,22]],
     ],
     combat: [
-      [265,473,[162,23],[356,43]],
-      [243,472,[143,23],[336,41]],
-      [222,473,[202,23]],
-      [204,475,[202,24]],
-      [233,475,[210,24]],
-      [248,474,[148,23],[344,42]],
+      [253,484,[147,26],[350,44]],
+      [236,483,[92,26],[357,48]],
+      [242,484,[213,26]],
+      [192,485,[182,26]],
+      [234,485,[206,26]],
+      [247,485,[146,28],[359,46]],
     ],
     reactions: [
-      [272,489,[144,25],[373,48]],
-      [263,489,[147,26],[323,48]],
-      [249,489,[131,26],[318,13],[372,29]],
-      [267,493,[142,22],[225,53],[373,47]],
-      [249,496,[170,24],[289,45]],
-      [237,496,[149,24],[277,45]],
+      [249,492,[131,28],[368,53]],
+      [262,492,[135,27],[343,52]],
+      [245,492,[130,27],[356,52]],
+      [277,499,[127,23],[213,58],[370,51]],
+      [243,502,[165,26],[291,49]],
+      [228,503,[157,28],[292,49]],
     ],
     samoosas: [
-      [258,487,[164,24],[307,44]],
-      [245,487,[138,26],[322,45]],
-      [286,486,[83,15],[296,47]],
-      [282,490,[90,27],[392,50]],
-      [253,489,[134,29],[345,48]],
-      [249,490,[136,26],[320,46]],
+      [247,491,[163,27],[316,49]],
+      [236,491,[137,29],[323,52]],
+      [238,491,[136,29],[324,52]],
+      [239,491,[80,32],[377,54]],
+      [233,492,[118,31],[353,53]],
+      [231,491,[134,30],[326,51]],
     ],
   },
   {
@@ -842,22 +977,56 @@ const fighterAnchors = [
     ],
   },
   {
-    movement: [[256,495,[190,32],[312,41]],[251,495,[188,32],[318,40]],[230,493,[131,24],[368,18]],[251,499,[140,32],[377,19]],[242,449],[240,489]],
-    combat: [[260,494,[170,26],[347,40]],[239,494,[138,24],[341,42]],[261,494,[217,38]],[212,494,[201,38]],[267,494,[229,37]],[230,494,[152,29],[323,41]]],
-    reactions: [[255,502,[176,33],[348,46]],[261,501,[186,36],[338,42]],[257,502,[179,31],[313,48]],[272,502,[153,12],[232,48],[343,44]],[253,504,[179,32],[319,43]],[250,504,[179,30],[318,43]]],
-    headsets: [[259,503,[200,33],[290,41]],[255,503,[200,33],[290,41]],[255,503,[200,33],[289,41]],[252,503,[199,33],[290,41]],[253,503,[200,33],[290,41]],[257,503,[200,33],[290,41]]],
+    movement: [
+      [244,497,[178,34],[306,45]],
+      [237,497,[172,34],[307,45]],
+      [195,496,[108,29],[349,24]],
+      [229,499,[121,39],[367,27]],
+      [231,470],
+      [243,491,[210,23],[274,19]],
+    ],
+    combat: [
+      [241,497,[152,35],[330,44]],
+      [222,497,[136,31],[329,45]],
+      [242,497,[206,40]],
+      [203,497,[183,40]],
+      [238,497,[205,42]],
+      [219,498,[136,34],[321,45]],
+    ],
+    reactions: [
+      [249,499,[174,36],[337,45]],
+      [254,499,[178,37],[326,47]],
+      [263,499,[182,36],[316,49]],
+      [272,503,[145,16],[228,52],[341,47]],
+      [246,503,[178,35],[313,49]],
+      [253,503,[184,35],[319,49]],
+    ],
+    headsets: [
+      [263,503,[207,36],[302,42]],
+      [258,503,[209,37],[304,42]],
+      [255,503,[201,36],[297,43]],
+      [255,503,[189,36],[298,42]],
+      [253,503,[197,37],[302,43]],
+      [264,503,[207,36],[304,42]],
+    ],
   },
   {
-    movement: [[250,493,[200,31],[309,43]],[253,493,[197,30],[307,44]],[258,491,[112,38],[406,50]],[258,495,[158,17],[353,48]],[241,408],[231,491]],
-    combat: [[260,494,[153,35],[372,45]],[223,493,[127,34],[349,48]],[241,491,[203,50]],[239,497,[207,36]],[257,493,[220,49]],[227,497,[148,35],[328,46]]],
-    reactions: [[257,500,[177,33],[356,12]],[246,490,[173,34]],[243,489,[180,39]],[281,492,[170,19],[260,36],[372,48]],[260,497,[199,29],[302,39]],[255,497,[185,29],[298,34]]],
-    reboot: [[269,498,[212,28]],[241,500,[141,28]],[228,498,[124,32]],[246,499,[141,32]],[243,499,[132,33],[379,12]],[244,499,[185,29],[334,12]]],
+    movement: [[249,495,[197,33],[312,45]],[249,495,[193,33],[311,46]],[235,493,[93,40],[388,53]],[255,495,[148,23],[356,51]],[233,465],[228,483,[187,29],[302,28]]],
+    combat: [[254,494,[152,38],[368,51]],[224,494,[112,39],[347,53]],[219,490,[199,51]],[182,497,[162,42]],[232,493,[212,53]],[229,499,[144,38],[330,51]]],
+    reactions: [[248,503,[161,35],[335,50]],[253,499,[168,39],[326,48]],[257,501,[176,42],[347,17]],[283,500,[163,23],[258,42],[378,52]],[248,504,[191,34],[305,45]],[242,504,[183,33],[301,45]]],
+    reboot: [[258,506,[206,30],[310,46]],[247,506,[152,30],[341,49]],[241,506,[139,32],[342,49]],[256,504,[147,33],[365,52]],[244,504,[137,35],[350,51]],[247,504,[160,33],[334,51]]],
   },
   {
-    movement: [[245,495,[172,31],[306,41]],[240,494,[175,31],[309,39]],[241,491,[135,25],[376,16]],[267,494,[137,19],[380,24]],[229,424],[229,493]],
-    combat: [[241,494,[149,31],[323,38]],[216,494,[127,31],[305,38]],[256,492,[223,35]],[205,497,[186,34]],[237,497,[216,38]],[235,497,[168,32],[320,40]]],
-    reactions: [[264,498,[189,29],[334,45]],[264,497,[178,35],[336,39]],[260,495,[167,34],[311,45]],[269,505,[144,20],[215,34],[356,48]],[255,505,[191,28],[313,43]],[244,506,[184,28],[307,43]]],
-    alerts: [[255,499,[209,28],[307,14]],[260,499,[209,28],[307,14]],[257,499,[209,28],[307,13]],[257,499,[209,28],[307,12]],[257,499,[209,28],[307,11]],[254,499,[209,28],[306,11]]],
+    movement: [[239,497,[173,31],[307,44]],[239,497,[173,31],[307,44]],[225,495,[119,29],[362,21]],[238,496,[125,26],[374,33]],[221,466],[221,491,[188,25],[279,11]]],
+    combat: [[221,503,[132,39],[315,48]],[197,503,[103,39],[296,50]],[236,503,[216,42]],[185,503,[165,43]],[211,503,[191,44]],[204,502,[118,40],[304,48]]],
+    reactions: [[253,499,[170,34],[326,48]],[250,498,[172,36],[322,48]],[249,499,[167,35],[316,45]],[270,505,[132,21],[213,40],[353,49]],[254,502,[198,30],[311,44]],[256,502,[199,29],[313,45]]],
+    alerts: [[251,501,[201,18],[300,22]],[265,501,[214,27],[316,21]],[265,501,[213,28],[316,21]],[266,502,[214,27],[317,19]],[266,502,[214,27],[317,19]],[250,501,[200,18],[300,22]]],
+  },
+  {
+    motorcade: Array(6).fill([259,503,[235,30],[291,30]]),
+    movement: [[241,505,[115,21],[351,38]], [249,505,[142,24],[346,36]], [250,505,[106,39]], [246,505,[130,36]], [248,440], [254,500,[126,25],[349,40]]],
+    combat: [[244,503,[93,20],[377,40]], [227,503,[85,22],[378,39]], [226,503,[233,32]], [185,503,[200,32]], [203,503,[212,32]], [244,503,[137,25],[354,39]]],
+    reactions: [[235,506,[92,22],[364,37]], [237,505,[96,22],[375,34]], [260,505,[178,34],[359,42]], [254,505,[209,51],[374,37]], [254,508,[183,23],[316,32]], [253,509,[151,22],[374,31]]],
   },
 ];
 
@@ -865,68 +1034,70 @@ const fighterAnchors = [
 const alternateFighterAnchors = [
   {
     movement: [
-      [262,493,[184,28],[322,38]],
-      [260,493,[186,28],[323,39]],
-      [254,487,[162,22],[355,16]],
-      [266,495,[288,38]],
-      [264,464],
-      [255,482,[202,17],[310,8]],
+      [251,499,[190,27],[317,38]],
+      [248,499,[184,26],[311,38]],
+      [243,503,[152,22],[354,26]],
+      [249,501,[170,13],[294,39]],
+      [253,470],
+      [244,499,[201,32],[297,34]],
     ],
     combat: [
-      [260,490,[150,28],[358,42]],
-      [229,490,[130,26],[347,41]],
-      [208,488,[216,44]],
-      [186,488,[177,29]],
+      [244,501,[156,25],[333,36]],
+      [212,501,[124,25],[301,36]],
+      [208,500,[186,35]],
+      [194,501,[172,32]],
+      [205,500,[183,35]],
+      [227,501,[139,25],[315,37]],
     ],
     reactions: [
-      [264,498,[166,28],[353,41]],
-      [262,498,[161,28],[349,41]],
-      [239,499,[234,64]],
-      [248,494,[142,12],[218,44],[344,41]],
-      [246,496,[168,24],[302,40]],
-      [233,495,[160,24],[288,42]],
+      [253,503,[156,26],[350,41]],
+      [233,503,[135,26],[330,41]],
+      [250,503,[177,29],[309,45]],
+      [254,499,[141,18],[222,49],[346,46]],
+      [232,496,[163,25],[301,43]],
+      [211,498,[138,25],[284,44]],
     ],
     laptop: [
-      [249,493,[181,27],[318,36]],
-      [239,493,[142,28],[317,36]],
-      [223,492,[110,28],[310,38]],
-      [218,493,[112,28],[309,37]],
-      [233,493,[111,28],[301,38]],
-      [231,493,[140,28],[310,36]],
+      [239,506,[178,31],[321,40]],
+      [230,506,[134,31],[312,41]],
+      [217,507,[92,32],[299,42]],
+      [223,497,[106,35],[305,45]],
+      [208,497,[99,36],[290,45]],
+      [223,497,[126,35],[305,43]],
     ],
   },
   {
     movement: [
-      [254,480,[158,30],[324,44]],
-      [243,478,[140,29],[313,44]],
-      [238,479,[122,30],[322,14]],
-      [242,485,[332,46]],
-      [235,453],
-      [226,490,[166,8],[263,16]],
+      [246,489,[152,32],[334,46]],
+      [240,489,[144,32],[333,47]],
+      [211,484,[128,46],[354,21]],
+      [237,493,[358,52]],
+      [236,470],
+      [232,491,[185,24],[292,26]],
     ],
     combat: [
-      [264,476,[158,25],[358,41]],
-      [247,475,[144,24],[340,42]],
-      [229,476,[202,26]],
-      [202,480,[199,25]],
-      [232,480,[206,26]],
-      [246,479,[146,24],[349,41]],
+      [248,486,[132,28],[351,45]],
+      [233,486,[90,26],[347,48]],
+      [239,486,[207,31]],
+      [184,486,[168,31]],
+      [232,486,[204,31]],
+      [246,486,[137,29],[358,46]],
     ],
     reactions: [
-      [272,491,[138,28],[374,46]],
-      [261,489,[128,29],[328,48]],
-      [219,490,[104,28],[338,49]],
-      [263,494,[143,18],[232,48],[374,47]],
-      [247,495,[168,27],[296,46]],
-      [215,495,[126,28],[268,46]],
+      [257,492,[128,37],[364,51]],
+      [233,491,[119,35],[325,53]],
+      [218,491,[83,36],[316,55]],
+      [284,497,[135,23],[226,53],[373,49]],
+      [227,504,[145,34],[276,48]],
+      [188,503,[102,33],[244,47]],
     ],
     samoosas: [
-      [254,489,[164,25],[308,44]],
-      [221,488,[118,28],[310,46]],
-      [278,487,[85,15],[296,46]],
-      [268,491,[89,31],[374,47]],
-      [225,489,[116,30],[330,46]],
-      [242,490,[129,27],[322,46]],
+      [239,494,[142,33],[321,49]],
+      [233,494,[118,34],[322,50]],
+      [234,494,[118,34],[322,50]],
+      [238,494,[85,35],[383,52]],
+      [223,494,[119,33],[334,50]],
+      [227,494,[120,33],[329,50]],
     ],
   },
   {
@@ -1006,14 +1177,31 @@ const specialTimings = {
   cans: [.05, .14, attacks.cans.active, .37, .48],
   headsets: [.05, .14, attacks.headsets.active, .37, .49],
   reboot: [.06, .16, attacks.reboot.active, .40, .53],
+  motorcade: [.06, .14, .25, .39, .54],
   alerts: [.05, .13, attacks.alerts.active, .37, .49],
 };
 
 function fighterPose(fighter) {
+  if (fighter.reaction === 'runOver') {
+    if (fighter.flash > .1) return ['reactions', 2];
+    return ['knockdown', fighter.y < 0 || fighter.vy < 0 ? 0 : 1];
+  }
+  if (fighter.reaction === 'springUp') {
+    if (fighter.vy < -250) return ['knockdown', 0];
+    if (fighter.vy < 100) return ['knockdown', 2];
+    return ['movement', fighter.vy < 240 ? 4 : 5];
+  }
   if (!fighter.hp) return ['reactions', fighter.y < 0 || countdown > roundEndDuration - .18 ? 2 : 3];
   if (roundWinner === fighter && fighter.y === 0 && countdown < roundEndDuration - .38) {
     return ['reactions', countdown < roundEndDuration - .85 ? 5 : 4];
   }
+  if (headsetTether?.target === fighter) {
+    // Recoil on contact, then brace against the cable with both arms.
+    return ['reactions', headsetTether.age < .055 ? 2 : 1];
+  }
+  if (headsetTether?.source === fighter) return ['headsets', 4];
+  if (fighter.attack?.name === 'headsets' && fighter.attack.hit &&
+      projectiles.some(p => p.owner === fighter)) return ['headsets', 3];
   if (fighter.stun && fighter.reaction) return ['reactions', fighter.reaction === 'block' ? 1 : 2];
   if (fighter.guard) return ['reactions', 0];
   if (fighter.attack) {
@@ -1026,15 +1214,15 @@ function fighterPose(fighter) {
     const hasRecoveryFrames = (fighterAnchors[fighter.characterIndex]?.combat.length ?? 6) >= 6;
     if (age < move.active - .015) return ['combat', start];
     if (age < move.active + .10) return ['combat', start + 1];
-    if (age < move.end - .06) return ['combat', hasRecoveryFrames && name === 'kick' ? 4 : start];
+    if (age < move.end - .06) {
+      if (name === 'jab' && hasRecoveryFrames) return ['combat', 5];
+      return ['combat', hasRecoveryFrames ? 4 : start];
+    }
     if (hasRecoveryFrames && fighter.y === 0) return ['combat', 5];
   }
   if (fighter.y < 0) return ['movement', fighter.vy < 20 ? 4 : 5];
-  if (Math.abs(fighter.vx) > 20) {
-    const step = Math.floor(fighter.walk * 1.5 + (fighter.vx * fighter.face < 0 ? 1 : 0)) % 2;
-    return ['movement', 2 + step];
-  }
-  return ['movement', Math.floor(effectTime * 3) % 2];
+  if (fighter.walking) return ['walk', Math.floor(fighter.walk * 16)];
+  return ['movement', 0];
 }
 
 function stageY(worldY) {
@@ -1060,183 +1248,54 @@ function drawEffectFrame(paint, art, index, x, y, width, height = width) {
   paint.drawImage(art, sx, sy, cellWidth, cellHeight, x - width / 2, y - height / 2, width, height);
 }
 
-const damagedFighterOffsets = [
-  [ // Brigette
-    {
-      movement: { matte: true, offsets: [[0, -1], [0, 0], [0, 0], [0, -1], [0, -8], [4, -4]] },
-      combat: { matte: true, offsets: [[0, 4], [0, 3], [0, 6], [0, 0]] },
-      reactions: { matte: true, offsets: [[0, -3], [0, -1], [0, 15], [0, 6], [0, 0], [0, -1]] },
-      laptop: { matte: true, offsets: [[0, -1], [0, -1], [0, -2], [4, -3], [4, -3], [0, -3]] },
-    },
-    {
-      movement: { offsets: [[0, 0], [0, 1], [0, 0], [0, 0], [0, 0], [0, 0]] },
-      combat: { offsets: [[0, 0], [0, 0], [0, -1], [0, 0]] },
-      reactions: { offsets: [[0, 0], [0, 0], [0, 0], [0, -1], [0, 0], [0, -1]] },
-      laptop: { offsets: [[0, 0], [0, 0], [0, 0], [0, -1], [0, 0], [0, -1]] },
-    },
-  ],
-  [ // Tyron
-    {
-      movement: { matte: true, offsets: [[0, 3], [0, 0], [0, 3], [0, 4], [0, -3], [0, 1]] },
-      combat: { matte: true, offsets: [[0, -6], [0, -8], [0, -5], [0, -3], [0, -5], [0, -4]] },
-      reactions: { matte: true, offsets: [[0, -2], [0, -2], [0, -1], [0, 1], [0, -1], [0, -1]] },
-      samoosas: { matte: true, offsets: [[4, 1], [0, 0], [0, 2], [4, 0], [4, 0], [4, 0]] },
-    },
-    {
-      movement: { offsets: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]] },
-      combat: { offsets: [[0, 0], [0, 1], [0, 1], [0, 0], [0, 0], [0, 0]] },
-      reactions: { offsets: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]] },
-      samoosas: { offsets: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]] },
-    },
-  ],
-  [ // Samantha
-    {
-      movement: { matte: true, offsets: [[0, 8], [0, 12], [0, 3], [4, 12], [4, -2], [0, 8]] },
-      combat: { matte: true, offsets: [[0, -1], [4, -4], [4, -3], [4, 8], [4, -5], [0, -6]] },
-      reactions: { matte: true, offsets: [[0, 1], [0, 4], [4, 15], [0, 11], [0, 13], [0, 13]] },
-      donuts: { matte: true, offsets: [[0, 4], [0, 4], [0, 2], [0, 7], [4, 7], [0, 8]] },
-    },
-    {
-      movement: { offsets: [[0, 0], [0, 0], [0, 0], [0, -1], [0, 0], [0, 0]] },
-      combat: { offsets: [[0, 0], [0, 0], [0, 0], [0, 0], [0, -1], [0, 0]] },
-      reactions: { offsets: [[0, 0], [0, 0], [0, 0], [0, -1], [0, -1], [0, -1]] },
-      donuts: { offsets: [[0, 0], [0, 0], [0, -1], [0, -1], [0, 0], [0, -1]] },
-    },
-  ],
-  [ // Kyle
-    {
-      movement: { matte: true, offsets: [[0, 4], [0, 3], [0, 3], [0, 7], [0, 2], [0, 6]] },
-      combat: { matte: true, offsets: [[0, 4], [4, 0], [0, 14], [4, -4], [0, 0], [0, 23]] },
-      reactions: { matte: true, offsets: [[0, 1], [0, 16], [0, 21], [0, 15], [0, 14], [0, 12]] },
-      cans: { matte: true, offsets: [[0, 19], [4, 5], [4, 5], [4, 7], [4, 4], [0, 7]] },
-    },
-    {
-      movement: { offsets: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]] },
-      combat: { offsets: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]] },
-      reactions: { offsets: [[0, -1], [0, -1], [0, 0], [0, 0], [0, 0], [0, -1]] },
-      cans: { offsets: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]] },
-    },
-  ],
-];
 const signatureFighterAnchors = [
-  [ // Brigette
-    [
-      [273,495,0.996,[82,37],[451,17]],
-      [160,493,0.992,[158,46]],
-      [269,467,0.998],
-      [205,493,1.015,[36,36],[396,61]],
-      [273,495,0.996,[82,37],[449,22]],
-      [160,493,0.992,[158,46]],
-      [269,467,0.998],
-      [205,493,1.013,[36,36],[396,61]],
-    ],
-    [
-      [255,494,0.994,[100,37],[426,50]],
-      [176,493,0.996,[184,61]],
-      [251,511,0.89],
-      [183,494,1.019,[21,21],[364,56]],
-      [254,494,0.994,[100,37],[426,49]],
-      [176,493,0.996,[184,61]],
-      [251,511,0.89],
-      [183,494,1.021,[21,21],[364,56]],
-    ],
-  ],
-  [ // Tyron
-    [
-      [273,489,0.964,[349,61]],
-      [219,490,0.985,[181,35]],
-      [323,511,0.89],
-      [252,490,1.015,[119,33],[357,62]],
-      [273,489,0.962,[112,12],[349,61]],
-      [221,490,0.983,[181,35]],
-      [323,511,0.89],
-      [252,490,1.015,[119,33],[357,63]],
-    ],
-    [
-      [299,486,0.974,[80,27],[430,53]],
-      [239,491,0.979,[232,39]],
-      [336,484,0.928],
-      [264,488,1.022,[115,35],[418,53]],
-      [299,486,0.976,[79,27],[429,54]],
-      [239,491,0.981,[232,39]],
-      [337,484,0.93],
-      [266,488,1.024,[115,35],[416,55]],
-    ],
-  ],
+  null, // Brigette's key poses are part of her regular atlases.
+  null, // Tyron's key poses are part of his regular atlases.
   [ // Samantha
     [
-      [283,502,1.002,[68,41],[366,18],[438,31]],
-      [176,500,1.014,[178,63]],
-      [284,413,1.162],
-      [254,498,1.059,[46,35],[393,11],[458,31]],
-      [283,502,1.002,[68,41],[364,20],[439,32]],
-      [176,501,1.012,[178,63]],
-      [284,413,1.158],
-      [254,498,1.059,[46,35],[392,13],[459,33]],
+      [244,502,1.002,[83,31],[307,14],[361,23]],
+      [164,500,1.014,[166,47]],
+      [245,413,1.162],
+      [223,498,1.059,[67,26],[327,8],[376,23]],
+      [244,502,1.002,[83,31],[305,15],[361,24]],
+      [164,501,1.012,[166,47]],
+      [245,413,1.158],
+      [223,498,1.059,[67,26],[326,10],[376,25]],
     ],
     [
-      [226,504,0.994,[74,43],[424,57]],
-      [166,502,0.996,[172,63]],
-      [287,437,1.079],
-      [229,503,0.996,[31,31],[461,29]],
-      [224,505,0.992,[75,42],[427,53]],
-      [166,503,0.994,[173,62]],
-      [288,438,1.079],
-      [229,503,0.996,[31,31],[460,29]],
+      [202,504,0.994,[88,32],[350,43]],
+      [157,502,0.996,[161,47]],
+      [247,437,1.079],
+      [204,503,0.996,[55,23],[378,22]],
+      [200,505,0.992,[88,32],[352,40]],
+      [157,503,0.994,[162,47]],
+      [248,438,1.079],
+      [204,503,0.996,[55,23],[377,22]],
     ],
   ],
   [ // Kyle
     [
-      [273,502,0.969,[83,43],[412,35]],
-      [235,501,0.987,[178,51]],
-      [280,396,1.192],
-      [260,501,0.99,[86,41],[406,43]],
-      [274,503,0.971,[83,43],[413,30]],
-      [235,501,0.987,[178,51]],
-      [280,396,1.188],
-      [260,501,0.99,[85,40],[402,47]],
+      [237,502,0.969,[94,32],[341,26]],
+      [208,501,0.987,[166,38]],
+      [242,396,1.192],
+      [227,501,0.99,[97,31],[337,32]],
+      [238,503,0.971,[94,32],[342,23]],
+      [208,501,0.987,[166,38]],
+      [242,396,1.188],
+      [227,501,0.99,[96,30],[334,35]],
     ],
     [
-      [280,499,0.967,[98,43],[425,38]],
-      [253,499,0.973,[177,54]],
-      [326,410,1.144],
-      [250,502,0.967,[121,48],[411,41]],
-      [280,502,0.963,[98,43],[422,42]],
-      [253,502,0.971,[177,53]],
-      [327,411,1.144],
-      [250,505,0.963,[121,49],[405,45]],
+      [242,499,0.967,[106,32],[351,29]],
+      [222,499,0.973,[165,41]],
+      [277,410,1.144],
+      [220,502,0.967,[123,36],[340,31]],
+      [242,502,0.963,[106,32],[349,32]],
+      [222,502,0.971,[165,40]],
+      [277,411,1.144],
+      [220,505,0.963,[123,37],[336,34]],
     ],
   ],
 ];
-const damagedMattes = new WeakMap();
-
-function matteDamagedSprite(clean, damaged, offsets) {
-  const cached = damagedMattes.get(damaged);
-  if (cached) return cached;
-
-  // Some generated sheets have a soft haze. Reuse the clean silhouette as an alpha matte.
-  const layer = document.createElement('canvas');
-  layer.width = clean.naturalWidth;
-  layer.height = clean.naturalHeight;
-  const paint = layer.getContext('2d');
-  const cellWidth = Math.floor(layer.width / 3);
-  const cellHeight = Math.floor(layer.height / 2);
-  offsets.forEach(([dx, dy], index) => {
-    const sx = index % 3 * cellWidth;
-    const sy = Math.floor(index / 3) * cellHeight;
-    paint.save();
-    paint.beginPath();
-    paint.rect(sx, sy, cellWidth, cellHeight);
-    paint.clip();
-    paint.drawImage(damaged, sx, sy, cellWidth, cellHeight, sx - dx, sy - dy, cellWidth, cellHeight);
-    paint.restore();
-  });
-  paint.globalCompositeOperation = 'destination-in';
-  paint.drawImage(clean, 0, 0);
-  damagedMattes.set(damaged, layer);
-  return layer;
-}
-
 function signatureFrame(sheet, index) {
   if (sheet === 'combat' && index === 1) return 0;
   if (sheet === 'combat' && index === 3) return 1;
@@ -1248,6 +1307,22 @@ function signatureFrame(sheet, index) {
 function drawFighter(fighter) {
   const { x, y, face, hp, flash, heightScale = 1 } = fighter;
   const [name, index] = fighterPose(fighter);
+  if (name === 'knockdown') {
+    // Two banks of six outfits, ordered by roster with alternates after defaults.
+    const slot = fighter.characterIndex + Math.min(4, fighter.characterIndex) + fighter.costumeIndex;
+    const column = (slot >= 6 ? 3 : 0) + index;
+    const size = 196 * heightScale;
+    const halfWidth = size * [.42, .5, .31][index];
+    const center = clamp(x, halfWidth, width - halfWidth);
+    drawShadow(center, floor + 3, halfWidth + 8, 10, y < 0 ? .32 : .68);
+    ctx.save();
+    ctx.translate(center, stageY(floor + y));
+    ctx.scale(face, 1);
+    ctx.drawImage(hp <= damagedHealth ? damagedKnockdownArt : knockdownArt, column * 400, slot % 6 * 256 + 1, 400, 255,
+      -size / 2, -size * .6375, size, size * .6375);
+    ctx.restore();
+    return;
+  }
   const sheets = fighterSprites[fighter.characterIndex][fighter.costumeIndex][name];
   if (!available(sheets.clean)) return;
   const lowHealth = hp <= damagedHealth;
@@ -1256,9 +1331,17 @@ function drawFighter(fighter) {
   const signatureIndex = keyPose + (lowHealth ? 4 : 0);
   const signatureAnchor = keyPose >= 0 && available(signature)
     ? signatureFighterAnchors[fighter.characterIndex]?.[fighter.costumeIndex][signatureIndex] : null;
-  let atlas, cellWidth, cellHeight, sx, sy, anchorX, anchorY, contacts;
-  let dx = 0, dy = 0, poseScale = 1;
-  if (signatureAnchor) {
+  let cellWidth, cellHeight, sx, sy, anchorX, anchorY, contacts;
+  let poseScale = 1;
+  let atlas = lowHealth && available(sheets.damaged) ? sheets.damaged : sheets.clean;
+  if (name === 'walk') {
+    cellWidth = cellHeight = 256;
+    sx = index % 4 * cellWidth;
+    sy = Math.floor(index / 4) * cellHeight;
+    anchorX = 256;
+    anchorY = 502;
+    contacts = [];
+  } else if (signatureAnchor) {
     atlas = signature;
     cellWidth = Math.floor(signature.naturalWidth / 4);
     cellHeight = Math.floor(signature.naturalHeight / 2);
@@ -1266,11 +1349,6 @@ function drawFighter(fighter) {
     sy = Math.floor(signatureIndex / 4) * cellHeight;
     [anchorX, anchorY, poseScale, ...contacts] = signatureAnchor;
   } else {
-    const damaged = lowHealth && available(sheets.damaged);
-    const placement = damaged ? damagedFighterOffsets[fighter.characterIndex]?.[fighter.costumeIndex][name] : null;
-    atlas = damaged ? sheets.damaged : sheets.clean;
-    if (placement?.matte) atlas = matteDamagedSprite(sheets.clean, sheets.damaged, placement.offsets);
-    else if (placement) [dx, dy] = placement.offsets[index];
     cellWidth = Math.floor(sheets.clean.naturalWidth / 3);
     cellHeight = Math.floor(sheets.clean.naturalHeight / 2);
     const anchors = fighter.costumeIndex ? alternateFighterAnchors : fighterAnchors;
@@ -1278,13 +1356,13 @@ function drawFighter(fighter) {
     sx = index % 3 * cellWidth;
     sy = Math.floor(index / 3) * cellHeight;
   }
-  const sole = Math.round((anchorY + dy) * cellHeight / 512);
+  const sole = Math.round(anchorY * cellHeight / 512);
   const sourceHeight = Math.min(cellHeight, sole + 3);
   const scale = 156 * fighterScale * heightScale * poseScale / cellHeight;
   const pixelScale = cellWidth / 512 * scale;
   const frameWidth = cellWidth * scale;
   const frameHeight = sourceHeight * scale;
-  const drawX = -(anchorX + dx) * pixelScale;
+  const drawX = -anchorX * pixelScale;
   const drawY = -sole * scale;
   const footY = stageY(floor + y);
   const air = clamp((floor - footY) / 125, 0, 1);
@@ -1309,7 +1387,13 @@ function drawFighter(fighter) {
   ctx.save();
   ctx.translate(x, footY);
   ctx.scale(face, 1);
+  if (name === 'movement' && index === 0) {
+    // Breathe around the foot anchor, with the two fighters out of sync.
+    const breath = Math.sin(effectTime * Math.PI + fighter.i * 2);
+    ctx.scale(1, 1 + .009 * breath);
+  }
   ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'medium';
   const source = [sx, sy, cellWidth, sourceHeight];
   if (flash > .08 && hp) ctx.filter = 'brightness(1.25)';
   ctx.drawImage(atlas, ...source, drawX, drawY, frameWidth, frameHeight);
@@ -1475,13 +1559,28 @@ function drawCan(p) {
   ctx.restore();
 }
 
-function drawHeadset(p) {
-  const direction = Math.sign(p.vx);
+function drawHeadset(source, direction, x, y, angle, latched = false) {
+  const handX = source.x + direction * (latched ? 39 : 38);
+  const handY = stageY(floor + source.y - (latched ? 115 : 119));
   ctx.save();
-  ctx.translate(p.x, stageY(p.y));
-  drawShotTrail(p, 25, '#ffbd68b3');
+  // Rotate the cable jack with the near earcup, then mirror for player two.
+  const jackX = x + direction * (-13 * Math.cos(angle) - 17 * Math.sin(angle));
+  const jackY = stageY(y) - 13 * Math.sin(angle) + 17 * Math.cos(angle);
+  const slack = latched ? 3 : Math.min(22, Math.abs(handX - x) * .11);
+  ctx.beginPath();
+  ctx.moveTo(handX, handY);
+  ctx.quadraticCurveTo((handX + jackX) / 2, (handY + jackY) / 2 + slack, jackX, jackY);
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#201623';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  ctx.strokeStyle = '#ffb557';
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+  ctx.translate(x, stageY(y));
   ctx.scale(direction, 1);
-  ctx.rotate(-.55 + p.age * 9);
+  ctx.rotate(angle);
+  rect('#231824', -15, 10, 4, 8);
   ctx.shadowColor = '#ffc778ac';
   ctx.shadowBlur = 7;
   ctx.strokeStyle = '#ffbd71';
@@ -1516,6 +1615,29 @@ function drawReboot(p) {
   ctx.restore();
 }
 
+function drawMotorcade(car) {
+  const direction = Math.sign(car.vx);
+  drawShadow(car.x - direction * carWidth / 2, floor + 4, carWidth * .57, 16, .92);
+  ctx.save();
+  ctx.translate(car.x, floor + 6);
+  const scale = carWidth / 350;
+  ctx.scale(direction * scale, scale);
+  ctx.drawImage(g63, -350, -175, 350, 175);
+  // Spin the two near-side rims around their painted hubs.
+  for (const [x, y] of [[297, 683], [1212, 692]]) {
+    ctx.save();
+    ctx.translate((x / 1774 - 1) * 350, (y - 887) / 1774 * 350);
+    ctx.scale(.9, 1);
+    ctx.rotate(car.age * Math.abs(car.vx) / (32 * scale));
+    ctx.beginPath();
+    ctx.arc(0, 0, 24, 0, 2 * Math.PI);
+    ctx.clip();
+    ctx.drawImage(g63, x * .6 - 66, y * .6 - 73, 132, 146, -24, -24, 48, 48);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
 function drawAlert(p) {
   const direction = Math.sign(p.vx);
   ctx.save();
@@ -1547,16 +1669,29 @@ function render() {
     return;
   }
   drawBlood(true);
-  for (const fighter of fighters) drawFighter(fighter);
+  const car = projectiles.find(p => p.kind === 'motorcade');
+  for (const fighter of fighters) {
+    if (fighter.reaction === 'runOver' && fighter.stun && car) drawFighter(fighter);
+  }
+  if (car) drawMotorcade(car);
+  for (const fighter of fighters) {
+    if (fighter.reaction !== 'runOver' || !fighter.stun || !car) drawFighter(fighter);
+  }
   for (const p of projectiles) {
     if (p.age < 0) continue;
     if (p.kind === 'donuts') drawDonut(p);
     else if (p.kind === 'cans') drawCan(p);
     else if (p.kind === 'samoosas') drawSamoosa(p);
-    else if (p.kind === 'headsets') drawHeadset(p);
+    else if (p.kind === 'headsets') drawHeadset(p.owner, Math.sign(p.vx), p.x, p.y, -.55 + p.age * 9);
     else if (p.kind === 'reboot') drawReboot(p);
+    else if (p.kind === 'motorcade') continue;
     else if (p.kind === 'alerts') drawAlert(p);
     else drawLaptop(p);
+  }
+  if (headsetTether) {
+    const { source, target, direction } = headsetTether;
+    const y = floor + target.y - 102 * (target.heightScale ?? 1);
+    drawHeadset(source, direction, target.x - direction * 8, y, .18, true);
   }
   for (const hit of slashes) {
     const progress = hit.life / hit.duration;
@@ -1611,10 +1746,11 @@ const controlLabels = [
 const keyIcons = { '←': 'arrow_left', '→': 'arrow_right', '↑': 'arrow_up', '↓': 'arrow_down' };
 
 function updateMatchReadiness() {
-  const sheets = matchup.flatMap(i => Object.values(fighterSprites[i][costumeChoices[i]]));
+  const art = matchup.flatMap(i => Object.values(fighterSprites[i][costumeChoices[i]]).flatMap(Object.values));
   const signaturesReady = matchup.every(i => signatureSprites[i][costumeChoices[i]].complete);
-  const ready = signaturesReady && sheets.every(({ clean, damaged }) => available(clean) && damaged.complete);
-  const failed = sheets.some(({ clean }) => clean.src && clean.complete && !clean.naturalWidth);
+  if (matchup.some(i => roster[i].move === 'motorcade')) art.push(...motorcadeArt);
+  const ready = signaturesReady && art.every(available);
+  const failed = art.some(asset => asset.src && asset.complete && !available(asset));
   elements.start.disabled = !ready;
   const startLabel = { watch: 'Watch match', story: 'Start chapter' }[mode] ?? 'Start match';
   elements.start.textContent = ready ? startLabel : failed ? 'Fighter art unavailable' : 'Loading fighters…';
@@ -1624,12 +1760,17 @@ function updateMatchReadiness() {
   }
 }
 
+for (const asset of motorcadeArt) {
+  asset.addEventListener('load', updateMatchReadiness);
+  asset.addEventListener('error', updateMatchReadiness);
+}
+
 function requestFighterArt() {
   for (const i of matchup) {
-    const { move, specialSheet = move, costume: alternate } = roster[i];
+    const { move, specialSheet = move } = roster[i];
     const costume = costumeChoices[i];
     const signature = signatureSprites[i][costume];
-    if (alternate && !signature.hasAttribute('src')) {
+    if (signatureFighterAnchors[i] && !signature.hasAttribute('src')) {
       signature.addEventListener('load', updateMatchReadiness, { once: true });
       signature.addEventListener('error', updateMatchReadiness, { once: true });
       signature.src = fighterArt(i, costume, 'signature');
@@ -1637,7 +1778,6 @@ function requestFighterArt() {
     for (const [sheet, images] of Object.entries(fighterSprites[i][costume])) {
       const filename = sheet === move ? specialSheet : sheet;
       for (const [variant, image] of Object.entries(images)) {
-        if (variant === 'damaged' && !alternate) continue;
         if (image.hasAttribute('src')) continue;
         image.addEventListener('load', updateMatchReadiness, { once: true });
         image.addEventListener('error', updateMatchReadiness, { once: true });
